@@ -4,6 +4,7 @@ import { CornerFrame, ScanHeader } from '../components/ArchiveShell'
 import HoldPhone from '../components/HoldPhone'
 import { playEdition } from '../play/edition'
 import { EndNap } from '../play/EndNap'
+import usePhone from '../usePhone'
 import './connect.css'
 
 const CircularText = lazy(() => import('../components/CircularText/CircularText'))
@@ -22,6 +23,7 @@ const github = 'https://github.com/jiangxiaowen6666'
 const title = "LET'S TALK"
 
 export default function Connect({ active, reduced }: { active: boolean; reduced: boolean }) {
+  const phone = usePhone()
   const [toast, setToast] = useState(0)
   const [manual, setManual] = useState(false)
   const [liked, setLiked] = useState(false)
@@ -63,11 +65,11 @@ export default function Connect({ active, reduced }: { active: boolean; reduced:
       <ScanHeader index={5} name="CONNECT"/>
       <CornerFrame className={playEdition ? 'connect-frame end-frame' : 'connect-frame'}>
         <div className="connect-title">
-          {interactive ? <Suspense fallback={staticTitle}><TextPressure text={title} as="h2" className="connect-word" fontFamily="JXW Pressure, Inter, sans-serif"
+          {interactive && !phone ? <Suspense fallback={staticTitle}><TextPressure text={title} as="h2" className="connect-word" fontFamily="JXW Pressure, Inter, sans-serif"
             width weight italic={false} minFontSize={36} textColor="#BFC0C7" pressureColor="#F4F4F5"
             stroke strokeColor="#C4B5FD" strokeWidth={1} idle="none" clickRipple={false}
             smoothing={.16} radius={.24}/></Suspense> : staticTitle}
-          {playEdition && <EndNap active={active} reduced={reduced} liked={liked}/>}
+          {playEdition && (!phone || near || active) && <EndNap active={active} reduced={reduced} liked={liked}/>}
         </div>
         <p className="connect-intro">想聊 AI 小工具、有趣的内容合作，或者单纯来看看沅汽咪，都欢迎找我玩。</p>
         {playEdition ? <div className="contact-controls">

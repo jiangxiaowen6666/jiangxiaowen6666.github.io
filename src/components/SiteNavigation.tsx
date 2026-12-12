@@ -1,9 +1,9 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import usePhone from '../usePhone'
 import '../styles/navigation.css'
 
 const Dock = lazy(() => import('./fx/Dock/Dock'))
-const smallScreen = matchMedia('(max-width: 700px)')
 
 const sections = [
   { id: 'home', label: '首页', description: '身份工牌' },
@@ -23,11 +23,6 @@ type NavigationProps = {
   children?: ReactNode
 }
 
-function watchViewport(update: () => void) {
-  smallScreen.addEventListener('change', update)
-  return () => smallScreen.removeEventListener('change', update)
-}
-
 function watchScroll(update: () => void) {
   window.addEventListener('scroll', update, { passive: true })
   return () => window.removeEventListener('scroll', update)
@@ -42,7 +37,7 @@ function goTo(id: ScanSectionId) {
 }
 
 export default function SiteNavigation({ active, inert = false, sectionsHidden = false, children }: NavigationProps) {
-  const mobile = useSyncExternalStore(watchViewport, () => smallScreen.matches)
+  const mobile = usePhone()
   const scrolled = useSyncExternalStore(watchScroll, () => window.scrollY > 14)
   const tabIndex = sections.findIndex(section => section.id === active) - 1
 

@@ -609,6 +609,7 @@ const TiltedCard = ({
             <img
               className="tilted-card__img"
               src={imageSrc}
+              loading="lazy"
               alt={altText}
               draggable={false}
               style={

@@ -48,7 +48,6 @@
 }
 .scan-nav-indicator[data-visible="true"] { opacity: 1; }
 .scan-debug-tools { display: flex; gap: 9px; align-items: center; }
-.scan-debug-tools .compare-link { margin-left: 0; }
 .scan-position {
   position: fixed;
   z-index: 28;
@@ -88,6 +87,11 @@
 }
 @media (max-width: 700px) {
   .masthead .scan-nav-links, .scan-position { display: none; }
+  .masthead.scan-masthead--scrolled, .scan-mobile-dock .scan-dock {
+    background: rgb(14 14 18 / 92%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .scan-mobile-dock {
     display: block;
     position: fixed;
@@ -100,7 +104,6 @@
     bottom: max(9px,env(safe-area-inset-bottom));
     pointer-events: auto;
     touch-action: pan-y;
-    background: color-mix(in srgb, var(--scan-panel) 90%, transparent);
     border: 1px solid var(--scan-line);
     border-radius: var(--scan-pill);
     box-shadow: none;

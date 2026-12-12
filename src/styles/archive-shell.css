@@ -46,4 +46,9 @@
   .scan-section-title { margin-block: 22px 12px; }
   .scan-heading-strip { gap: 11px; }
   .scan-divider { height: 24px; }
+  .scan-ambient {
+    background:
+      linear-gradient(to bottom, rgb(11 11 12 / 55%), transparent 20px),
+      linear-gradient(to top, rgb(11 11 12 / 55%), transparent 20px);
+  }
 }

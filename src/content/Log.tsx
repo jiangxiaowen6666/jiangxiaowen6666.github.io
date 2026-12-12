@@ -3,6 +3,9 @@ import { ScanHeader, SectionTitle } from '../components/ArchiveShell'
 import { playEdition } from '../play/edition'
 import { EndPrompt } from '../play/EndPrompt'
 import pawImage from '../badge/yuanqimi-paws.png'
+import mobilePaws from '../badge/yuanqimi-paws-mobile.webp'
+import useNearbyMedia from '../useNearbyMedia'
+import usePhone from '../usePhone'
 import './log.css'
 
 const TextType = lazy(() => import('../components/fx/TextType/TextType'))
@@ -34,13 +37,17 @@ const secrets = [
 ]
 
 function Sticker({ item, animate }: { item: typeof secrets[number]; animate: boolean }) {
+  const sticker = useRef<HTMLDivElement>(null)
+  const nearby = useNearbyMedia(sticker)
+  const phone = usePhone()
   const [open, setOpen] = useState(false)
   const finePointer = typeof window !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 701px)').matches
-  return <div className="log-secret" data-open={open}>
+  return <div className="log-secret" ref={sticker} data-open={open}>
     <button type="button" aria-expanded={open} aria-label={open ? '贴回' + item.name : '揭开' + item.name + '贴纸'}
       onClick={() => setOpen(!open)}>
       <span aria-live="polite">{open && item.note}</span>
-      {!open && <img src={item.src} width={item.size} alt="" draggable={false}
+      {nearby && !open && <img src={phone && item.src === pawImage ? mobilePaws : item.src} width={item.size}
+        alt="" draggable={false} decoding="async" loading="lazy"
         style={{ transform: 'rotate(' + item.angle + 'deg)' }}/>}
     </button>
     {animate && finePointer && !open && <Suspense fallback={null}>

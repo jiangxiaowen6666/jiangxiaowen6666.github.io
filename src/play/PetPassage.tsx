@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { cardAnchorRows } from '../badge/anchorRows'
 import { jumpAtlas } from './greeting'
+import mobilePeek from './peek-mobile.webp'
+import usePhone from '../usePhone'
 import './PetPassage.css'
 
 type Props = {
@@ -22,6 +24,7 @@ const poses = [1, 0, 4, 5, 6, 7, 8, 9, 10, 0, 1]
 export default function PetPassage({ anchors, hero, movePet }: Props) {
   const jump = useRef<HTMLAnchorElement>(null)
   const beam = useRef<HTMLSpanElement>(null)
+  const phone = usePhone()
 
   useLayoutEffect(() => {
     const start = hero.current!
@@ -40,7 +43,7 @@ export default function PetPassage({ anchors, hero, movePet }: Props) {
     let landing = target.getBoundingClientRect()
     let frame = 0
     let scrollFrame = 0
-    let ready = false
+    let ready = phone
     let released = false
     let lastPose = -1
     const atlas = new Image()
@@ -174,8 +177,24 @@ export default function PetPassage({ anchors, hero, movePet }: Props) {
         if (!frame) draw()
       })
     }
-    atlas.onload = () => { ready = true; schedule() }
-    atlas.src = jumpAtlas
+    // The small, first-frame sprite can follow the same arc while the full
+    // sequence downloads. The works section starts one divider below the fold.
+    const art = sprite.querySelector('span')!
+    art.style.backgroundImage = 'url(' + (phone ? mobilePeek : jumpAtlas) + ')'
+    art.style.backgroundSize = phone ? '100% 100%' : ''
+    atlas.onload = () => {
+      ready = true
+      art.style.backgroundImage = 'url(' + jumpAtlas + ')'
+      art.style.backgroundSize = ''
+      schedule()
+    }
+    const approach = phone ? new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      approach?.disconnect()
+      atlas.src = jumpAtlas
+    }) : null
+    if (approach) approach.observe(works)
+    else atlas.src = jumpAtlas
     movePet.current = followCard
     followCard()
     const observer = new ResizeObserver(schedule)
@@ -193,6 +212,7 @@ export default function PetPassage({ anchors, hero, movePet }: Props) {
       window.clearTimeout(quietTimer)
       start.removeAttribute('data-swinging')
       atlas.onload = null
+      approach?.disconnect()
       observer.disconnect()
       interaction.disconnect()
       strip?.removeEventListener('scroll', schedule)
@@ -203,11 +223,11 @@ export default function PetPassage({ anchors, hero, movePet }: Props) {
       cancelAnimationFrame(scrollFrame)
       hide()
     }
-  }, [anchors, hero, movePet])
+  }, [anchors, hero, movePet, phone])
 
   return <div className="pet-passage">
     <span ref={beam} className="pet-passage-line" hidden aria-hidden="true"/>
     <a hidden ref={jump} href="#works" className="pet-peek" aria-label="跟沅汽咪去作品区，喂它一口"
-      ><span style={{ backgroundImage: 'url(' + jumpAtlas + ')' }}/></a>
+      ><span/></a>
   </div>
 }

@@ -1,7 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { CornerFrame } from '../components/ArchiveShell'
-import GridScan from '../components/fx/GridScan/GridScan'
-import MaskedHeading from '../components/fx/MaskedHeading/MaskedHeading'
+import usePhone from '../usePhone'
 import Stepper, { Step } from '../components/fx/Stepper/Stepper'
 import CountUp from '../components/fx/CountUp/CountUp'
 import type { ArchiveProject } from './projects'
@@ -10,6 +9,10 @@ import ArchivePlayback from '../play/ArchivePlayback'
 import ArchiveDiagram from '../play/ArchiveDiagram'
 import './project-detail.css'
 import '../play/ArchiveFocus.css'
+
+// Keep the dialog synchronous while loading the desktop grid and the GSAP heading on demand.
+const GridScan = lazy(() => import('../components/fx/GridScan/GridScan'))
+const MaskedHeading = lazy(() => import('../components/fx/MaskedHeading/MaskedHeading'))
 
 const chapters = [
   { label: 'PROBLEM', title: '为什么想做这件事' },
@@ -34,7 +37,7 @@ export default function ProjectDetail({ project, onClose, origin, reduced, visib
   const paragraphs = useRef<(HTMLElement | null)[]>([])
   const [current, setCurrent] = useState(1)
   const isField = project.code.startsWith('F-')
-  const isPhone = typeof window !== 'undefined' && matchMedia('(max-width: 700px)').matches
+  const isPhone = usePhone()
 
   useLayoutEffect(() => {
     const node = dialog.current
@@ -133,10 +136,12 @@ export default function ProjectDetail({ project, onClose, origin, reduced, visib
     data-archive-open={playEdition || undefined}
     onKeyDown={keepTabInside} onCancel={event => { event.preventDefault(); onClose() }}>
     <div className="project-detail-field" aria-hidden="true" data-active={visible && !reduced && !isPhone}>
-      {visible && !reduced && !isPhone && <GridScan linesColor="#ffffff" scanColor="#a78bfa" cells={9}
-        lineThickness={.8} scanDuration={5} scanDelay={1.25} scanWidth={.6} reflection={.08}
-        depth={3.2} depthFade={.65} shading={.3} glow={.35} interactive={false} clickEffect="none"
-        points={false} parallax={0} intro={false} dpr={.75}/>}
+      {visible && !reduced && !isPhone && <Suspense fallback={null}>
+        <GridScan linesColor="#ffffff" scanColor="#a78bfa" cells={9}
+          lineThickness={.8} scanDuration={5} scanDelay={1.25} scanWidth={.6} reflection={.08}
+          depth={3.2} depthFade={.65} shading={.3} glow={.35} interactive={false} clickEffect="none"
+          points={false} parallax={0} intro={false} dpr={.75}/>
+      </Suspense>}
     </div>
     <header className="project-bar">
       <span>{isField ? 'SCAN 02 / FIELD' : 'SCAN 01 / WORKS'}</span>
@@ -147,10 +152,12 @@ export default function ProjectDetail({ project, onClose, origin, reduced, visib
       <article className="project-sheet">
         <header className="project-lead">
           <p className="project-meta"><span>{project.kind}</span><i aria-hidden="true"/><span>{project.year}</span></p>
-          <MaskedHeading tag="h1" id="project-detail-title" text={project.title} src={project.cover}
-            className="project-title" weight={800} textScale={.078} tracking={-.04} lineHeight={1.16}
-            align="left" outline outlineColor="rgb(255 255 255 / 68%)" outlineWidth={.65}
-            brightness={1.15} saturation={.8} reveal="none" parallax={0} drift={0} />
+          <Suspense fallback={<h1 className="project-title" id="project-detail-title">{project.title}</h1>}>
+            <MaskedHeading tag="h1" id="project-detail-title" text={project.title} src={project.cover}
+              className="project-title" weight={800} textScale={.078} tracking={-.04} lineHeight={1.16}
+              align="left" outline outlineColor="rgb(255 255 255 / 68%)" outlineWidth={.65}
+              brightness={1.15} saturation={.8} reveal="none" parallax={0} drift={0} />
+          </Suspense>
           <p className="project-summary">{project.summary}</p>
         </header>
         <div className="project-evidence">

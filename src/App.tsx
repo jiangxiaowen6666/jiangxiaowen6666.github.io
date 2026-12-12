@@ -14,6 +14,7 @@ import WorkSection from './content/WorkSection'
 import ProjectDetail from './content/ProjectDetail'
 import { projects } from './content/projects'
 import useArchiveRoute from './content/useArchiveRoute'
+import usePhone from './usePhone'
 import HoldPhone from './components/HoldPhone'
 import { playEdition, comparing, editionLink } from './play/edition'
 import './play/edition.css'
@@ -95,7 +96,7 @@ function App() {
   const showGlow = useSyncExternalStore(watchPointer, () => fine.matches)
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const pearlViewfinder = filmViewfinder && (foil ?? 'pearl') === 'pearl'
-  const isPhone = typeof window !== 'undefined' && matchMedia('(max-width: 700px)').matches
+  const isPhone = usePhone()
   const { run, skip, skipped } = useIssuance(pearlViewfinder && identityLanding && !isPhone, reduced)
   const issueStage = run?.stage
   const issuance = issueStage === 'drop' || issueStage === 'reveal' ? 'drop'
@@ -192,7 +193,6 @@ function App() {
     setFoil(id)
   }
 
-  const compareLink = <a className="compare-link cursor-target" href={previewingFoil ? '/foil.html' : '/compare.html?theme=' + (theme === 'D' ? 'D' : 'C')}>{previewingFoil ? '镭射对比' : '方案对比'}</a>
   return <div className="portfolio" data-theme={theme} data-edition={playEdition ? 'play' : undefined} data-hero-palette={filmViewfinder ? 'film' : undefined} data-issue-stage={issueStage}>
     <SiteNavigation active={activeSection} inert={!!run || route.overlay}>
       {comparing && <div className="edition-compare" role="group" aria-label="对比网站版本">
@@ -200,7 +200,7 @@ function App() {
           aria-current={play === playEdition ? 'page' : undefined}
           onClick={event => { if (play === playEdition) event.preventDefault() }}>{play ? '互动版' : '原版'}</a>)}
       </div>}
-      {debug && <>{layoutPicker}<ThemePicker original={original} theme={theme} change={next => choose({ theme: next, layout })}/>{compareLink}</>}
+      {debug && <>{layoutPicker}<ThemePicker original={original} theme={theme} change={next => choose({ theme: next, layout })}/></>}
     </SiteNavigation>
     <main inert={!!run || route.overlay}>
       <section id="home" className="hero" data-layout={original ? 'original' : layout} ref={hero} aria-label="姜晓雯的个人工牌">

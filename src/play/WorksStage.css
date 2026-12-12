@@ -341,6 +341,10 @@
   .stage-live .works-snacks button { height: 46px; flex-basis: 46px; }
   .stage-live .works-snacks img { height: 33px; width: 33px; }
   .stage-live .works-studio { grid-template-rows: minmax(0, 1fr) 44px; }
+  .stage-live .works-wipe span {
+    background: rgb(33 26 57 / 94%);
+    backdrop-filter: none;
+  }
   .stage-live .works-demo-footer { font-size: 12px; }
   .poster-key { top: 13px; font-size: 12px; }
   .poster-key small { font-size: 9px; margin-inline: 2px; }

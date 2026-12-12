@@ -698,6 +698,7 @@ const TearTicket: React.FC<TearTicketProps> = ({
                     className="tear-ticket__image"
                     src={image}
                     alt={imageAlt}
+                    loading="lazy"
                     draggable={false}
                     style={reduce ? undefined : { transform: art }}
                   />

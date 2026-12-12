@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { watchScrollActivity } from '../scrollActivity'
+import useNearbyMedia from '../useNearbyMedia'
 
 const assets = '/play/works/'
 const pizzaSheet = '/works/yuanqimi-feeding.webp'
@@ -28,6 +29,7 @@ function sprite(snack: Snack | undefined, frame: number) {
 
 export default function WorksPlayPet({ active, reduced }: { active: boolean; reduced: boolean }) {
   const pet = useRef<HTMLButtonElement>(null)
+  const nearby = useNearbyMedia(pet)
   const drag = useRef<Drag | null>(null)
   const [action, setAction] = useState<{ snack?: Snack; frame: number } | null>(null)
   const [lastSnack, setLastSnack] = useState<Snack>()
@@ -39,7 +41,7 @@ export default function WorksPlayPet({ active, reduced }: { active: boolean; red
   const preloaded = useRef(false)
 
   useEffect(() => {
-    if (!active || preloaded.current) return
+    if (!nearby || !active || preloaded.current) return
     // Let the landing animation finish before warming the optional food sprites.
     const warm = () => {
       preloaded.current = true
@@ -59,7 +61,7 @@ export default function WorksPlayPet({ active, reduced }: { active: boolean; red
       unwatch()
       clearTimeout(timer)
     }
-  }, [active])
+  }, [active, nearby])
 
   useEffect(() => {
     if (!action) return
@@ -155,7 +157,7 @@ export default function WorksPlayPet({ active, reduced }: { active: boolean; red
     </div>
     <button type="button" className="works-pet-face" data-pet-landing="" aria-label="摸摸沅汽咪的头"
       ref={pet} onClick={() => play()} disabled={!!action}>
-      <span style={pose}/>
+      <span style={nearby ? pose : undefined}/>
     </button>
     {review !== null ? <div className="works-pet-review">
       <input type="range" aria-label="逐帧查看喂食动作" className="works-range" min={0} max={13}
@@ -167,7 +169,7 @@ export default function WorksPlayPet({ active, reduced }: { active: boolean; red
         onPointerUp={event => release(event, food)} onPointerCancel={event => release(event, food)}
         onLostPointerCapture={event => release(event, food)}
         onClick={event => { if (event.detail === 0) play(food) }}>
-        <img src={assets + food.icon + '.webp'} loading="lazy" alt="" draggable={false}/>
+        <img src={nearby ? assets + food.icon + '.webp' : undefined} loading="lazy" decoding="async" alt="" draggable={false}/>
       </button>)}
     </div>}
   </div>

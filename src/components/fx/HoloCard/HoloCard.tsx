@@ -717,12 +717,12 @@ export default function HoloCard({
       {shadow ? <span ref={shadowRef} className="holo-card__shadow" aria-hidden="true" /> : null}
       <div ref={rotorRef} className="holo-card__rotor">
         <div className="holo-card__face holo-card__face--front">
-          {image ? <img src={image} alt="" draggable={false} /> : null}
+          {image ? <img src={image} loading="lazy" alt="" draggable={false} /> : null}
           <canvas ref={canvasRef} />
         </div>
         {flippable ? (
           <div className="holo-card__face holo-card__face--back">
-            <img src={backImage} alt="" draggable={false} />
+            <img src={backImage} loading="lazy" alt="" draggable={false} />
           </div>
         ) : null}
       </div>

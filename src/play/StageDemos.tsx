@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
+import useNearbyMedia from '../useNearbyMedia'
 import FormlabPreview from './FormlabPreview'
 import WorksPlayPet from './WorksPlayPet'
 
@@ -52,19 +53,21 @@ function LightingPreview({ active, reduced }: StageProps) {
 
 const workflow = ['填写要求', '上传素材', '提交分析', '读取素材', '返回原稿', '手改确认', '提交生图', '保存图片', '预览下载']
 
-function StudioPreview({ poster = false }: { poster?: boolean }) {
+function StudioPreview({ poster = false, active }: { poster?: boolean; active: boolean }) {
+  const studio = useRef<HTMLDivElement>(null)
+  const nearby = useNearbyMedia(studio, active)
   const [split, setSplit] = useState(poster ? 50 : 40)
   const [steps, setSteps] = useState(false)
   const draftLabel = poster ? '线稿' : '原稿'
-  return <div className="works-studio">
+  return <div className="works-studio" ref={studio}>
     {steps ? <ol className="works-process" aria-label="生图工作台九步流程">
       {workflow.map((step, index) => <li key={step}><span>0{index + 1}</span>{step}</li>)}
     </ol> : <div className="works-comparison">
-      <img loading="lazy" alt={poster ? '成图，珠光金属三叶结' : '改稿示例，月光下的花田'}
-        src={poster ? '/play/works/pearl-print.webp' : '/play/works/night.webp'} draggable={false}/>
-      <img loading="lazy" alt={poster ? '同一枚三叶结的网格线稿' : '原稿示例，晴天的花田'}
+      {nearby && <img loading="lazy" decoding="async" alt={poster ? '成图，珠光金属三叶结' : '改稿示例，月光下的花田'}
+        src={poster ? '/play/works/pearl-print.webp' : '/play/works/night.webp'} draggable={false}/>}
+      {nearby && <img loading="lazy" decoding="async" alt={poster ? '同一枚三叶结的网格线稿' : '原稿示例，晴天的花田'}
         src={poster ? '/play/works/pearl-draft.webp' : '/play/works/day.webp'} draggable={false}
-        style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}/>
+        style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}/>}
       {poster && <div className="poster-key" aria-hidden="true">
         <span style={{ opacity: split < 18 ? 0 : 1 }}>线稿 <small>WIRE</small></span>
         <span style={{ opacity: split > 82 ? 0 : 1 }}><small>PRINT</small> 成图</span>
@@ -139,5 +142,5 @@ function Notebook() {
   </div>
 }
 
-export const previews = { yuanqimi: WorksPlayPet, formlab: LightingPreview, studio: () => <StudioPreview/>, knowledge: NotesPreview }
-export const stagePreviews = { ...previews, formlab: FormlabPreview, studio: () => <StudioPreview poster/>, knowledge: Notebook }
+export const previews = { yuanqimi: WorksPlayPet, formlab: LightingPreview, studio: StudioPreview, knowledge: NotesPreview }
+export const stagePreviews = { ...previews, formlab: FormlabPreview, studio: ({active}: StageProps) => <StudioPreview active={active} poster/>, knowledge: Notebook }

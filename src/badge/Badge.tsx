@@ -8,7 +8,10 @@ import { getArtwork, stocks, viewfinderStock } from './artwork';
 import type { Artwork, Theme } from './artwork';
 import type { FoilPattern } from './foilPatterns';
 import viewfinderPortraitUrl from './viewfinder-portrait.jpg';
+import mobilePortraitUrl from './viewfinder-portrait-mobile.webp';
 import yuanqimiPawsUrl from './yuanqimi-paws.png';
+import mobilePawsUrl from './yuanqimi-paws-mobile.webp';
+import usePhone from '../usePhone';
 import './badge.css';
 
 const Lanyard = lazy(() => import('./Lanyard/Lanyard'));
@@ -31,6 +34,8 @@ function dragAxis(value: number, delta: number, min: number, max: number) {
 
 function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPortrait, foilPattern, issuance, onAnchors, instantDom }: Props & { art: Artwork | null; instantDom?: boolean }) {
   const [reversed, setReversed] = useState(false);
+  const phone = usePhone();
+  const [backRequested, setBackRequested] = useState(false);
   const drag = useRef<{ x: number; y: number; id: number; moved: boolean; lastTime: number } | null>(null);
   const ignoreClick = useRef(false);
   const [grabbing, setGrabbing] = useState(false);
@@ -247,6 +252,7 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
 
   function grab(e: ReactPointer<HTMLButtonElement>) {
     if (e.button !== 0 || drag.current) return;
+    if (phone && instantDom) setBackRequested(true);
     drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, lastTime: performance.now() };
     ignoreClick.current = false;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -314,7 +320,8 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
                 <span className="dom-card-mark">JXW</span>
               </span>
               <span className="dom-card-photo">
-                <img src={viewfinderPortraitUrl} alt="姜晓雯" draggable={false} decoding="async" fetchPriority="high" />
+                <img src={phone ? mobilePortraitUrl : viewfinderPortraitUrl} alt="姜晓雯" draggable={false}
+                  loading="eager" decoding="async" fetchPriority="high" />
               </span>
               <span className="dom-card-bottom">
                 <span className="dom-card-barcode" aria-hidden="true" />
@@ -323,12 +330,13 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
             </span>
             <span className="dom-card-face dom-card-back flat-back">
               <span className="dom-card-slot" aria-hidden="true" />
-              <img src={yuanqimiPawsUrl} alt="沅汽咪" draggable={false} loading="lazy" />
+              {(!phone || backRequested || reversed) && <img src={phone ? mobilePawsUrl : yuanqimiPawsUrl}
+                alt="沅汽咪" width="384" height="384" draggable={false} decoding="async" loading="lazy" />}
               <span className="dom-card-back-note">翻过来了？那你一定很好奇。</span>
             </span>
           </> : art && <>
-            <img src={art.front} alt="" draggable={false} />
-            <img className="flat-back" src={art.back} alt="" draggable={false} />
+            <img src={art.front} alt="" draggable={false} loading="lazy" />
+            <img className="flat-back" src={art.back} alt="" draggable={false} loading="lazy" />
           </>}
           {onAnchors && [0, 100].flatMap(side => cardAnchorRows.map(row =>
             <i key={side + ':' + row} aria-hidden="true" className="flat-edge-point"
@@ -340,22 +348,17 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
 }
 
 export default function Badge({ theme, reduced, active, availableHeight, viewfinderPortrait = false, foilPattern = 'stripe', original = false, anchor = 'center', issuance, onAnchors }: Props) {
-  const [small, setSmall] = useState(() => matchMedia('(max-width: 700px)').matches);
+  const small = usePhone();
   const [coarse] = useState(() => matchMedia('(pointer: coarse)').matches);
-  useEffect(() => {
-    const media = matchMedia('(max-width: 700px)');
-    const resize = () => setSmall(media.matches);
-    media.addEventListener('change', resize);
-    return () => media.removeEventListener('change', resize);
-  }, []);
   const [art, setArt] = useState<Artwork | null>(null);
-  const greeting = useMemo(() => playEdition && viewfinderPortrait && !reduced ? makeGreeting() : undefined,
-    [viewfinderPortrait, reduced]);
   const [failed, setFailed] = useState(false);
   const unavailable = useCallback(() => setFailed(true), []);
   // Nominal resting card widths keep the printed photo corners near 8 CSS px at either size.
   const portraitDisplayWidth = viewfinderPortrait ? (small ? 255 : 356) : undefined;
   const useFlat = failed || reduced || small || coarse;
+  // Only the 3D card draws the animated greeting on its back.
+  const greeting = useMemo(() => playEdition && viewfinderPortrait && !useFlat ? makeGreeting() : undefined,
+    [viewfinderPortrait, useFlat]);
   const instantDom = useFlat && viewfinderPortrait;
   useEffect(() => {
     if (!active || instantDom) return;

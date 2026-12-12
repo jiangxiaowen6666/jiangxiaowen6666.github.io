@@ -152,7 +152,11 @@
   .scan-connect { align-content: center; }
   .connect-frame { margin-top: 31px; padding: 28px 10px 26px; }
   .connect-title { height: clamp(72px,19vw,124px); }
-  .connect-title-static { font-size: clamp(54px,15.5vw,100px); }
+  .connect-title-static {
+    font: 600 clamp(36px,14.6vw,100px)/1 var(--scan-font);
+    font-variation-settings: normal;
+  }
+  .contact-social .contact-github { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .connect-title span { -webkit-text-stroke-width: 1px; }
   .connect-intro { margin: 16px auto 22px; max-width: 20em; font-size: 15px; }
   .connect-actions { flex-wrap: wrap; gap: 9px; }

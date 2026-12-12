@@ -1,14 +1,15 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import CircularText from './CircularText/CircularText'
 import { issueStageStart, type IssueStage } from './IssuanceOverlay'
-import GridScan from './fx/GridScan/GridScan'
 import { jiangContours } from './TechText/jiangContours'
-import TechText from './TechText/TechText'
 import '@fontsource/inter/latin-900.css'
 import './Viewfinder.css'
 import { playEdition } from '../play/edition'
 import { watchScrollActivity } from '../scrollActivity'
+import usePhone from '../usePhone'
 
+const GridScan = lazy(() => import('./fx/GridScan/GridScan'))
+const TechText = lazy(() => import('./TechText/TechText'))
 const SilverField = lazy(() => import('../effects/LiquidChrome/LiquidChrome'))
 const pearlPalette = ['#F5C2E7', '#C4B5FD', '#A5F3FC'] as const
 
@@ -61,7 +62,7 @@ function PearlLight({ moving }: { moving: boolean }) {
 export default function Viewfinder({ theme, reduced, active, pearl, issueStage, issueStartedAt }: ViewfinderProps) {
   const terminal = theme === 'C'
   const pearlFilm = terminal && pearl
-  const isPhone = typeof window !== 'undefined' && matchMedia('(max-width: 700px)').matches
+  const isPhone = usePhone()
   const stage = pearlFilm && !reduced && !isPhone ? issueStage : undefined
   // Keep the rendered canvases in place across the navigation threshold.
   // While the page moves, let the compositor scroll their last frames.
@@ -94,12 +95,14 @@ export default function Viewfinder({ theme, reduced, active, pearl, issueStage, 
         rippleStrength={.12} intro={false} lightMode maxDevicePixelRatio={1}/>
     </Suspense>}
     {terminal && <div className="id-viewfinder__field">
-      {!reduced && !isPhone && <GridScan paused={paused} linesColor="#FFFFFF" scanColor="#FFFFFF" cells={12}
-        depth={3.4} depthFade={0.65} reflection={0.14} points={false} glow={0.42}
-        scanDuration={4} scanDelay={2} shading={0.35} lineThickness={0.75}
-        parallax={playEdition ? .11 : 0} clickEffect={playEdition ? 'ping' : 'none'}
-        pearlLens={playEdition && !stage} interactive={playEdition && !stage} enableWebcam={false}
-        enableGyro={false} intro={false} dpr={1}/>}
+      {!reduced && !isPhone && <Suspense fallback={null}>
+        <GridScan paused={paused} linesColor="#FFFFFF" scanColor="#FFFFFF" cells={12}
+          depth={3.4} depthFade={0.65} reflection={0.14} points={false} glow={0.42}
+          scanDuration={4} scanDelay={2} shading={0.35} lineThickness={0.75}
+          parallax={playEdition ? .11 : 0} clickEffect={playEdition ? 'ping' : 'none'}
+          pearlLens={playEdition && !stage} interactive={playEdition && !stage} enableWebcam={false}
+          enableGyro={false} intro={false} dpr={1}/>
+      </Suspense>}
       {isPhone && <div className="id-viewfinder__mobile-grid" />}
       {pearlFilm && <PearlLight moving={active && !reduced && !isPhone}/>}
     </div>}
@@ -118,7 +121,7 @@ export default function Viewfinder({ theme, reduced, active, pearl, issueStage, 
               JIANG
             </text>
           </svg>
-        ) : (
+        ) : <Suspense fallback={null}>
           <TechText paused={paused} text="JIANG" poster="outline" fontFamily="Inter, sans-serif" fontWeight={900}
             fontSize={1600} letterSpacing={0} color="#FFFFFF" accentColor="#FFFFFF"
             trace={trace} outlinePalette={pearlFilm ? pearlPalette : undefined}
@@ -126,7 +129,7 @@ export default function Viewfinder({ theme, reduced, active, pearl, issueStage, 
             dashLength={5} dashGap={3} strokeWidth={1.7} reach={125} softness={0.64}
             reveal={reduced ? 'off' : 'area'} specks={0} selection={false} labels={false}
             draggable={false} clickKick={false} sweep={false}/>
-        )}
+        </Suspense>}
       </div>}
       {terminal && seal}
     </div>

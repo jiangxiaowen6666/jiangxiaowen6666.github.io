@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes } from 'react'
 import DecryptedText from './fx/DecryptedText/DecryptedText'
 import ClickSpark, { type ClickSparkHandle } from './fx/ClickSpark/ClickSpark'
-import GradualBlur from './fx/GradualBlur/GradualBlur'
 import Noise from './fx/Noise/Noise'
+import usePhone from '../usePhone'
 import '../styles/tokens.css'
 import '../styles/archive-shell.css'
 
 const ScrollReveal = lazy(() => import('./fx/ScrollReveal/ScrollReveal'))
 const ScrollVelocity = lazy(() => import('./fx/ScrollVelocity/ScrollVelocity'))
+const GradualBlur = lazy(() => import('./fx/GradualBlur/GradualBlur'))
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
 const subscribeMotion = (fn: () => void) => {
   motionPreference.addEventListener('change', fn)
@@ -59,7 +60,8 @@ const staticCredit = <div className="scan-divider-static">{Array(12).fill(credit
 export function Divider() {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
-  const quiet = useQuietMotion()
+  const phone = usePhone()
+  const quiet = useQuietMotion() || phone
   useEffect(() => {
     if (!ref.current || quiet) return
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
@@ -77,6 +79,7 @@ export function Divider() {
 export function AmbientSurface({ active = true }: { active?: boolean }) {
   const spark = useRef<ClickSparkHandle>(null)
   const quiet = useQuietMotion()
+  const phone = usePhone()
   useEffect(() => {
     if (!active || quiet) return
     const onActivate = (event: MouseEvent) => {
@@ -92,8 +95,10 @@ export function AmbientSurface({ active = true }: { active?: boolean }) {
   }, [active, quiet])
   return <div aria-hidden="true" className="scan-ambient" hidden={!active}>
     <Noise opacity={.026} fps={0} size={.7} contrast={.2} blendMode="normal" />
-    <GradualBlur position="top" strength={.23} height={20} layers={3} opacity={.5} zIndex={1}/>
-    <GradualBlur position="bottom" strength={.23} height={20} layers={3} opacity={.5} zIndex={1}/>
+    {!phone && <Suspense fallback={null}>
+      <GradualBlur position="top" strength={.23} height={20} layers={3} opacity={.5} zIndex={1}/>
+      <GradualBlur position="bottom" strength={.23} height={20} layers={3} opacity={.5} zIndex={1}/>
+    </Suspense>}
     {!quiet && <ClickSpark ref={spark} sparkColor="#a78bfa" sparkSize={3} sparkRadius={14}
       sparkWidth={1} sparkCount={6} duration={245} shape="line"/>}
   </div>

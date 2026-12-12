@@ -659,7 +659,7 @@ const MaskedHeading: React.FC<MaskedHeadingProps> = ({
                 playsInline
               />
             ) : (
-              <img className="masked-heading__source" src={src || undefined} alt="" draggable={false} />
+              <img className="masked-heading__source" src={src || undefined} loading="lazy" alt="" draggable={false} />
             )}
           </span>
           {tint ? <span className="masked-heading__tint" style={{ background: tint }} /> : null}
