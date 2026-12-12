@@ -29,8 +29,7 @@ function dragAxis(value: number, delta: number, min: number, max: number) {
 
 function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPortrait, foilPattern, issuance, onAnchors }: Props & { art: Artwork }) {
   const [reversed, setReversed] = useState(false);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const drag = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; id: number; moved: boolean; lastTime: number } | null>(null);
   const ignoreClick = useRef(false);
   const [grabbing, setGrabbing] = useState(false);
 
@@ -39,6 +38,80 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
   const cardRef = useRef<HTMLButtonElement>(null);
   const previousIssuance = useRef<BadgeIssuance>(undefined);
   const dropAnimation = useRef<Animation | null>(null);
+  const travel = useRef({ x: 100, up: -60, down: 0 });
+  const restY = useRef(0);
+  const sim = useRef({ x: 0, y: 0, vx: 0, vy: 0, turn: 0, vturn: 0, raf: 0, last: 0 });
+
+  const updateAnchors = useRef<(() => void) | undefined>(undefined);
+
+  const applyPose = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const s = sim.current;
+    stage.style.setProperty('--badge-x', s.x.toFixed(2) + 'px');
+    stage.style.setProperty('--badge-y', s.y.toFixed(2) + 'px');
+    stage.style.setProperty('--badge-x-num', s.x.toFixed(2));
+    stage.style.setProperty('--badge-turn', s.turn.toFixed(2) + 'deg');
+    const ry = Math.max(-16, Math.min(16, s.x * 0.12 + s.vx * 0.008));
+    const rx = Math.max(-12, Math.min(12, -s.y * 0.08));
+    stage.style.setProperty('--badge-ry', ry.toFixed(2) + 'deg');
+    stage.style.setProperty('--badge-rx', rx.toFixed(2) + 'deg');
+    updateAnchors.current?.();
+  }, []);
+
+  const stepSpring = useCallback((now: number) => {
+    const s = sim.current;
+    const dt = s.last ? Math.min((now - s.last) / 1000, 0.032) : 1 / 60;
+    s.last = now;
+
+    if (!drag.current) {
+      // Underdamped pendulum-like spring return so releasing feels snappy and lively.
+      const k = 175, c = 12.5;
+      const ax = -k * s.x - c * s.vx;
+      const ay = -k * s.y - c * s.vy;
+      s.vx += ax * dt;
+      s.vy += ay * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+
+      const targetTurn = Math.max(-24, Math.min(24, -s.x * 0.14 - s.vx * 0.018));
+      const at = 140 * (targetTurn - s.turn) - 11 * s.vturn;
+      s.vturn += at * dt;
+      s.turn += s.vturn * dt;
+
+      applyPose();
+      const energy = Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) * 0.04 + Math.abs(s.vy) * 0.04 + Math.abs(s.turn) * 0.4 + Math.abs(s.vturn) * 0.02;
+      if (energy < 0.15) {
+        s.x = s.y = s.vx = s.vy = s.turn = s.vturn = s.raf = s.last = 0;
+        applyPose();
+        return;
+      }
+      s.raf = requestAnimationFrame(stepSpring);
+    } else {
+      // Smoothly chase target tilt while dragging.
+      const targetTurn = Math.max(-24, Math.min(24, -s.x * 0.12 - s.vx * 0.015));
+      s.turn += (targetTurn - s.turn) * (1 - Math.exp(-dt * 18));
+      s.vx *= Math.exp(-dt * 10);
+      s.vy *= Math.exp(-dt * 10);
+      applyPose();
+      s.raf = requestAnimationFrame(stepSpring);
+    }
+  }, [applyPose]);
+
+  const startSpring = useCallback(() => {
+    if (reduced) {
+      sim.current.x = sim.current.y = sim.current.vx = sim.current.vy = sim.current.turn = sim.current.vturn = 0;
+      applyPose();
+      return;
+    }
+    if (!sim.current.raf) {
+      sim.current.last = 0;
+      sim.current.raf = requestAnimationFrame(stepSpring);
+    }
+  }, [reduced, applyPose, stepSpring]);
+
+  useEffect(() => () => { if (sim.current.raf) cancelAnimationFrame(sim.current.raf); }, []);
+
   useLayoutEffect(() => {
     if (issuance === 'drop' && previousIssuance.current === 'waiting' && !reduced) {
       dropAnimation.current = stageRef.current!.animate([
@@ -54,7 +127,6 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
   }, [issuance, reduced]);
   useEffect(() => () => dropAnimation.current?.cancel(), []);
 
-  const updateAnchors = useRef<(() => void) | undefined>(undefined);
   useLayoutEffect(() => {
     if (!onAnchors || !active) return;
     const stage = stageRef.current!;
@@ -73,7 +145,6 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
         points[i].y = edge.top - origin.top;
       }
       onAnchors(points);
-      // Follow the CSS return swing and flip, including their last painted frame.
       if (stage.getAnimations({ subtree: true }).some(a => a.playState === 'running')) {
         frame = requestAnimationFrame(measure);
       }
@@ -96,7 +167,9 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
   }, [onAnchors, active]);
   useLayoutEffect(() => {
     updateAnchors.current?.();
-  }, [offset, reversed, availableHeight, grabbing, issuance]);
+  }, [reversed, availableHeight, grabbing, issuance]);
+
+  // Ambient pearl shimmer loop on touch/mobile + pointer boost on hover/drag.
   useEffect(() => {
     if (foilPattern !== 'pearl' || reduced || !active) return;
     const card = cardRef.current!;
@@ -106,35 +179,28 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
     function paint(now: number) {
       const dt = previous ? Math.min((now - previous) / 1000, .05) : 1 / 60;
       previous = now;
-      if (lit) phase += dt;
-      const x = lit ? aimX * 26 + 13 * Math.sin(phase * 1.6) : 0;
-      const y = lit ? aimY * 22 + 10 * Math.cos(phase * 1.3) : 0;
-      const follow = 1 - Math.exp(-dt * (lit ? 10 : 6));
+      phase += dt;
+      const dragBoostX = sim.current.x * 0.25;
+      const dragBoostY = sim.current.y * 0.2;
+      const x = (lit ? aimX * 26 : 0) + 15 * Math.sin(phase * 1.15) + dragBoostX;
+      const y = (lit ? aimY * 22 : 0) + 12 * Math.cos(phase * 0.92) + dragBoostY;
+      const follow = 1 - Math.exp(-dt * (lit ? 10 : 5));
       shiftX += (x - shiftX) * follow;
       shiftY += (y - shiftY) * follow;
-      if (!lit && Math.abs(shiftX) + Math.abs(shiftY) < .1) {
-        frame = previous = phase = shiftX = shiftY = 0;
-        card.style.removeProperty('--pearl-shift-x');
-        card.style.removeProperty('--pearl-shift-y');
-        return;
-      }
       card.style.setProperty('--pearl-shift-x', shiftX.toFixed(2) + 'px');
       card.style.setProperty('--pearl-shift-y', shiftY.toFixed(2) + 'px');
       frame = requestAnimationFrame(paint);
     }
     function track(e: PointerEvent) {
-      if (!e.isPrimary || (e.pointerType === 'touch' && !e.buttons)) return;
+      if (!e.isPrimary) return;
       const rect = card.getBoundingClientRect();
       aimX = Math.max(-1, Math.min(1, 2 * (e.clientX - rect.left) / rect.width - 1));
       aimY = Math.max(-1, Math.min(1, 2 * (e.clientY - rect.top) / rect.height - 1));
       lit = true;
-      if (!frame) frame = requestAnimationFrame(paint);
     }
     function end(e: PointerEvent) {
       if (!e.isPrimary) return;
       if (e.type === 'pointerleave' && card.hasPointerCapture(e.pointerId)) return;
-      if (e.type === 'pointerup' && e.pointerType !== 'touch' &&
-          card.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
       lit = false;
     }
     const blur = () => { lit = false; };
@@ -143,6 +209,7 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
     for (const event of startEvents) card.addEventListener(event, track);
     for (const event of endEvents) card.addEventListener(event, end);
     window.addEventListener('blur', blur);
+    frame = requestAnimationFrame(paint);
     return () => {
       for (const event of startEvents) card.removeEventListener(event, track);
       for (const event of endEvents) card.removeEventListener(event, end);
@@ -152,81 +219,73 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
       card.style.removeProperty('--pearl-shift-y');
     };
   }, [foilPattern, reduced, active]);
-  const travel = useRef({ x: 100, up: -60, down: 0 });
-  const restY = useRef(0);
+
   useLayoutEffect(() => {
     const stage = stageRef.current!;
     const rig = rigRef.current!;
     function updateDropLimit() {
       const height = availableHeight || stage.clientHeight;
-      // The older rigs rotate around the ceiling. The viewfinder card stays under the pointer.
       const extent = viewfinderPortrait ? rig.offsetHeight : Math.hypot(rig.offsetHeight, rig.offsetWidth / 2);
       const remaining = height - extent - 6;
       restY.current = Math.min(0, remaining);
       rig.style.setProperty('--badge-rest-y', restY.current + 'px');
       const card = cardRef.current!;
       const bottom = rig.offsetHeight + restY.current;
-      // Leave a handle near either side, and keep the entire portrait in view vertically.
-      const x = viewfinderPortrait ? Math.max(0, stage.clientWidth / 2 - Math.min(56, card.offsetWidth / 2)) : 100;
-      const up = viewfinderPortrait ? Math.min(0, card.offsetHeight + 18 - bottom) : -60; // Includes the 12px clip.
-      const down = Math.max(0, remaining);
+      const x = viewfinderPortrait ? Math.max(60, stage.clientWidth / 2 - Math.min(48, card.offsetWidth / 2)) : 100;
+      const up = viewfinderPortrait ? Math.min(-24, card.offsetHeight + 18 - bottom) : -60;
+      const down = Math.max(40, remaining);
       travel.current = { x, up, down };
-      setOffset(previous => {
-        const nextX = Math.max(-x, Math.min(x, previous.x));
-        const nextY = Math.max(up, Math.min(down, previous.y));
-        return nextX === previous.x && nextY === previous.y ? previous : { x: nextX, y: nextY };
-      });
+      sim.current.x = Math.max(-x, Math.min(x, sim.current.x));
+      sim.current.y = Math.max(up, Math.min(down, sim.current.y));
+      applyPose();
     }
     updateDropLimit();
     const observer = new ResizeObserver(updateDropLimit);
     observer.observe(stage);
     observer.observe(rig);
     return () => observer.disconnect();
-  }, [availableHeight, viewfinderPortrait]);
+  }, [availableHeight, viewfinderPortrait, applyPose]);
 
   function grab(e: ReactPointer<HTMLButtonElement>) {
     if (e.button !== 0 || drag.current) return;
-    // Catch a moving card at its visible position, including during the return transition.
-    const pose = new DOMMatrixReadOnly(getComputedStyle(rigRef.current!).transform);
-    setOffset({ x: pose.m41, y: pose.m42 - restY.current });
-    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, lastTime: performance.now() };
     ignoreClick.current = false;
     e.currentTarget.setPointerCapture(e.pointerId);
     setGrabbing(true);
+    startSpring();
   }
 
   function move(e: ReactPointer<HTMLButtonElement>) {
     const start = drag.current;
     if (!start || start.id !== e.pointerId) return;
-    const x = e.clientX - start.x, y = e.clientY - start.y;
-    if (Math.hypot(x, y) > (viewfinderPortrait ? 3 : 6)) start.moved = true;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (Math.hypot(dx, dy) > 4) start.moved = true;
     if (!start.moved) return;
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - start.lastTime) / 1000);
     start.x = e.clientX;
     start.y = e.clientY;
+    start.lastTime = now;
     const limit = travel.current;
-    setOffset(previous => viewfinderPortrait ? {
-      x: Math.max(-limit.x, Math.min(limit.x, previous.x + x)),
-      y: Math.max(limit.up, Math.min(limit.down, previous.y + y)),
-    } : {
-      x: dragAxis(previous.x, x, -limit.x, limit.x),
-      y: dragAxis(previous.y, y, limit.up, limit.down),
-    });
+    const s = sim.current;
+    s.x = dragAxis(s.x, dx, -limit.x, limit.x);
+    s.y = dragAxis(s.y, dy, limit.up, limit.down);
+    s.vx = Math.max(-1600, Math.min(1600, dx / dt));
+    s.vy = Math.max(-1600, Math.min(1600, dy / dt));
+    applyPose();
   }
 
   function release(e: ReactPointer<HTMLButtonElement>) {
     if (drag.current?.id !== e.pointerId) return;
     ignoreClick.current = drag.current.moved || e.type === 'pointercancel';
     drag.current = null;
-    setOffset({ x: 0, y: 0 });
     setGrabbing(false);
+    startSpring();
   }
 
   const stock = stocks[theme];
   const style = {
     '--badge-strap': theme === 'D' ? 'linear-gradient(90deg,#eebac7,#ecdbad,#b7d6ce,#b9b8e3)' : stock.strap,
-    '--badge-x': offset.x + 'px',
-    '--badge-y': offset.y + 'px',
-    '--badge-turn': (offset.x * -.15) + 'deg',
   } as CSSProperties;
 
   return <div className="flat-lanyard" ref={stageRef} style={style} data-grab={grabbing} data-reduced={reduced} data-active={active}>
@@ -237,7 +296,15 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
         aria-label="姜晓雯的工牌，拖动可晃动，轻点或按回车翻面"
         onPointerDown={grab} onPointerMove={move} onPointerUp={release} onPointerCancel={release}
         onLostPointerCapture={release}
-        onClick={e => { if (e.detail === 0 || !ignoreClick.current) setReversed(face => !face); }}>
+        onClick={e => {
+          if (e.detail === 0 || !ignoreClick.current) {
+            setReversed(face => !face);
+            if (!reduced) {
+              sim.current.vturn += 160;
+              startSpring();
+            }
+          }
+        }}>
         <span className="flat-faces">
           <img src={art.front} alt="" draggable={false} />
           <img className="flat-back" src={art.back} alt="" draggable={false} />

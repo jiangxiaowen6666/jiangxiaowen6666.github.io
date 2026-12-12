@@ -106,4 +106,17 @@
   }
   .field-flow .flowing-menu__link[aria-expanded=true] .flowing-menu__index { color: var(--scan-pearl-violet); }
   .field-flow .flowing-menu__label { white-space: normal; }
+  .field-showcase .field-preview-frame { position: relative; overflow: hidden; }
+  .field-showcase .field-preview-frame::after {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    pointer-events: none;
+    background: radial-gradient(circle at 30% 30%, rgba(196, 181, 253, 0.16), transparent 52%);
+    animation: field-mobile-sweep 5.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes field-mobile-sweep {
+  from { transform: translate(-12%, -8%); }
+  to { transform: translate(22%, 14%); }
 }

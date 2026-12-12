@@ -151,6 +151,13 @@
 .garden-shelf .folder-float__trigger { height: calc(100% + var(--ff-tab)); }
 .garden-shelf .folder-float__trigger:focus-visible { outline: 2px solid var(--scan-pearl-violet); outline-offset: 4px; }
 .garden-shelf .folder-float__items { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .garden-shelf [data-chosen=true] .folder-float__paper {
+    opacity: 1;
+    transform: translateY(-28%) rotate(-2deg);
+    transition: transform .36s cubic-bezier(.22, 1, .36, 1), opacity .28s ease;
+  }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .garden-shelf .folder-float[data-open] .folder-float__paper::before { opacity: 1; }
   .garden-shelf .folder-float[data-open] .folder-float__paper {

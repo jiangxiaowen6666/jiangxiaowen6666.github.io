@@ -35,6 +35,7 @@ const secrets = [
 
 function Sticker({ item, animate }: { item: typeof secrets[number]; animate: boolean }) {
   const [open, setOpen] = useState(false)
+  const finePointer = typeof window !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 701px)').matches
   return <div className="log-secret" data-open={open}>
     <button type="button" aria-expanded={open} aria-label={open ? '贴回' + item.name : '揭开' + item.name + '贴纸'}
       onClick={() => setOpen(!open)}>
@@ -42,7 +43,7 @@ function Sticker({ item, animate }: { item: typeof secrets[number]; animate: boo
       {!open && <img src={item.src} width={item.size} alt="" draggable={false}
         style={{ transform: 'rotate(' + item.angle + 'deg)' }}/>}
     </button>
-    {animate && !open && <Suspense fallback={null}>
+    {animate && finePointer && !open && <Suspense fallback={null}>
       <StickerPeel imageSrc={item.src} width={item.size} rotate={item.angle} intro={false}
         draggable={false} pullToPeel peelBackHoverPct={18} peelBackActivePct={95}
         finish="holo" lightingIntensity={.35} shadowIntensity={.34} curlRadius={7} dpr={1.5}

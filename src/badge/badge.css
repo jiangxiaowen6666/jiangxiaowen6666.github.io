@@ -71,10 +71,13 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  transform: rotateX(var(--badge-rx, 0deg)) rotateY(var(--badge-ry, 0deg));
   transition: transform .55s cubic-bezier(.25,.8,.25,1);
 }
 
-.flat-card[aria-pressed="true"] .flat-faces { transform: rotateY(180deg); }
+.flat-lanyard[data-grab="true"] .flat-faces { transition: none; }
+
+.flat-card[aria-pressed="true"] .flat-faces { transform: rotateX(var(--badge-rx, 0deg)) rotateY(calc(180deg + var(--badge-ry, 0deg))); }
 
 .flat-faces img {
   position: absolute;
@@ -99,7 +102,7 @@
   --card-top: 32cqh;
   width: calc(var(--card-height) * 640 / 900);
   height: calc(var(--card-top) + var(--card-height));
-  transform: translate(var(--badge-x), calc(var(--badge-rest-y, 0px) + var(--badge-y)));
+  transform: translate(var(--badge-x, 0px), calc(var(--badge-rest-y, 0px) + var(--badge-y, 0px))) rotate(var(--badge-turn, 0deg));
   transition: none;
 }
 .identity-badge[data-viewfinder-portrait] .flat-strap {
@@ -108,8 +111,7 @@
   top: calc(0px - var(--strap-tail));
   height: calc(var(--strap-tail) + var(--strap-end));
   transform-origin: 50% 100%;
-  transform: rotate(0deg);
-  transform: rotate(atan2(calc(0px - var(--badge-x)), calc(var(--strap-end) + var(--badge-y) + var(--badge-rest-y, 0px))));
+  transform: rotate(calc(var(--badge-x-num, 0) * -0.14deg));
 }
 .identity-badge[data-viewfinder-portrait] .flat-clip { bottom: calc(var(--card-height) - 3px); }
 .identity-badge[data-foil-pattern="pearl"] {
@@ -176,7 +178,7 @@
 @media(max-width:700px) {
   .identity-badge[data-anchor="right"] .flat-rig { left: 58%; }
   .flat-rig { width: min(34.9cqh, 72cqw); height: 77%; }
-  .flat-card { touch-action: pan-y; }
+  .flat-card { touch-action: none; }
   .identity-badge[data-viewfinder-portrait] .flat-rig {
     --card-height: clamp(240px, 42svh, 330px);
     --card-height: min(70.4cqh, 101.25cqw);
