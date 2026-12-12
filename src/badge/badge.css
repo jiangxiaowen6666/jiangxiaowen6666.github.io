@@ -108,6 +108,7 @@
   top: calc(0px - var(--strap-tail));
   height: calc(var(--strap-tail) + var(--strap-end));
   transform-origin: 50% 100%;
+  transform: rotate(0deg);
   transform: rotate(atan2(calc(0px - var(--badge-x)), calc(var(--strap-end) + var(--badge-y) + var(--badge-rest-y, 0px))));
 }
 .identity-badge[data-viewfinder-portrait] .flat-clip { bottom: calc(var(--card-height) - 3px); }
@@ -175,8 +176,11 @@
 @media(max-width:700px) {
   .identity-badge[data-anchor="right"] .flat-rig { left: 58%; }
   .flat-rig { width: min(34.9cqh, 72cqw); height: 77%; }
+  .flat-card { touch-action: pan-y; }
   .identity-badge[data-viewfinder-portrait] .flat-rig {
+    --card-height: clamp(240px, 42svh, 330px);
     --card-height: min(70.4cqh, 101.25cqw);
+    --card-top: 108px;
     --card-top: 35.1cqh;
   }
 }

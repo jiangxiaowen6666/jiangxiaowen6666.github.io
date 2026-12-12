@@ -252,6 +252,7 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
 
 export default function Badge({ theme, reduced, active, availableHeight, viewfinderPortrait = false, foilPattern = 'stripe', original = false, anchor = 'center', issuance, onAnchors }: Props) {
   const [small, setSmall] = useState(() => matchMedia('(max-width: 700px)').matches);
+  const [coarse] = useState(() => matchMedia('(pointer: coarse)').matches);
   useEffect(() => {
     const media = matchMedia('(max-width: 700px)');
     const resize = () => setSmall(media.matches);
@@ -268,7 +269,9 @@ export default function Badge({ theme, reduced, active, availableHeight, viewfin
   useEffect(() => {
     if (!active) return;
     let current = true;
-    getArtwork(theme, portraitDisplayWidth).then(next => { if (current) setArt(next); });
+    getArtwork(theme, portraitDisplayWidth)
+      .then(next => { if (current) setArt(next); })
+      .catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
   }, [active, theme, portraitDisplayWidth]);
   if (!art) return null;
@@ -276,9 +279,10 @@ export default function Badge({ theme, reduced, active, availableHeight, viewfin
   const size = viewfinderPortrait ? (small ? 1.33 : 1.29) : (small ? .8 : 1.05);
   const strapLength = small ? (viewfinderPortrait ? .77 : .49) : .64;
   const dimensions = original ? { size: .61, strapLength: .27 } : { size, strapLength };
+  const useFlat = failed || reduced || small || coarse;
   return <div className="identity-badge" data-finish={finish} data-anchor={anchor} data-viewfinder-portrait={viewfinderPortrait || undefined}
     data-foil-pattern={viewfinderPortrait ? foilPattern : undefined} data-issuance={reduced ? undefined : issuance}>
-    {failed || reduced ? <FlatBadge availableHeight={availableHeight} theme={theme} active={active} reduced={reduced} art={art}
+    {useFlat ? <FlatBadge availableHeight={availableHeight} theme={theme} active={active} reduced={reduced} art={art}
       issuance={issuance} viewfinderPortrait={viewfinderPortrait} foilPattern={viewfinderPortrait ? foilPattern : undefined} onAnchors={onAnchors} /> :
       <Suspense fallback={null}><Lanyard availableHeight={availableHeight} frontImage={art.front} backImage={art.back} strapImage={art.strap}
         cardColor={base} strapColor={strap} finish={finish} portraitLaminate={viewfinderPortrait} foilPattern={foilPattern} metal="silver"

@@ -73,7 +73,8 @@ function ThemedName({ theme }: { theme: Theme }) {
 }
 
 export function Cursor({ theme, reduced, neutral }: ThemeProps & { neutral: boolean }) {
-  return theme === 'C' && !reduced ? (
+  const finePointer = typeof window !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 701px)').matches;
+  return theme === 'C' && !reduced && finePointer ? (
     <Suspense fallback={null}><TargetCursor targetSelector="a, button, [data-cursor-target]"
       cursorColor={neutral ? '#dedede' : '#c4b5fd'} cursorColorOnTarget={neutral ? '#ffffff' : '#a78bfa'} size={24}
       cornerSize={6} thickness={1} dotSize={2} padding={4}

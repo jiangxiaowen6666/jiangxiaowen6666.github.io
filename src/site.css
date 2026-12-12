@@ -228,7 +228,10 @@ button { cursor: pointer; }
   [data-hero-palette="film"] .hero {
     --stage: clamp(340px, 55svh, 530px);
     --scan-grid-top: calc(var(--stage) + 56px);
-    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .scan-screen {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
   }
 }
 html:has(.portfolio) { scroll-padding-top: 0; }

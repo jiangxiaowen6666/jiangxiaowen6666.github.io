@@ -45,6 +45,17 @@ function loadImage(src: string) {
   return request;
 }
 
+function roundedRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
 function cardBase(theme: Theme, viewfinder = false) {
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -65,8 +76,7 @@ function cardBase(theme: Theme, viewfinder = false) {
   ctx.strokeStyle = viewfinder ? '#FFFFFF' : stock.secondary;
   ctx.globalAlpha = viewfinder ? .4 : .38;
   ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(10, 10, W - 20, H - 20, 28);
+  roundedRectPath(ctx, 10, 10, W - 20, H - 20, 28);
   ctx.stroke();
   ctx.globalAlpha = 1;
   return { canvas, ctx, stock };
@@ -194,12 +204,12 @@ function warmPortrait({ data }: ImageData) {
 }
 
 function viewfinderFront(photo: HTMLImageElement | null, displayWidth: number) {
-  const density = 2;
+  const density = displayWidth <= 280 ? 1.5 : 2;
   const inset = Math.round(W * .06), top = 128;
   const photoWidth = W - 2 * inset, photoHeight = Math.round(H * .7);
   const canvas = document.createElement('canvas');
-  canvas.width = W * density;
-  canvas.height = H * density;
+  canvas.width = Math.round(W * density);
+  canvas.height = Math.round(H * density);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(density, density);
   ctx.fillStyle = viewfinderStock.base;
@@ -207,8 +217,7 @@ function viewfinderFront(photo: HTMLImageElement | null, displayWidth: number) {
   // Artwork is 640 units wide; the desktop card displays at about 290px.
   ctx.lineWidth = 2.2;
   ctx.strokeStyle = 'rgba(255,255,255,.4)';
-  ctx.beginPath();
-  ctx.roundRect(7, 7, W - 14, H - 14, 30);
+  roundedRectPath(ctx, 7, 7, W - 14, H - 14, 30);
   ctx.stroke();
 
   ctx.fillStyle = viewfinderStock.ink;
@@ -231,20 +240,21 @@ function viewfinderFront(photo: HTMLImageElement | null, displayWidth: number) {
   if (!photo) return canvas;
 
   const tile = document.createElement('canvas');
-  tile.width = photoWidth * density;
-  tile.height = photoHeight * density;
+  tile.width = Math.round(photoWidth * density);
+  tile.height = Math.round(photoHeight * density);
   const portraitCtx = tile.getContext('2d', { willReadFrequently: true })!;
   const scale = Math.max(tile.width / photo.naturalWidth, tile.height / photo.naturalHeight);
   const width = photo.naturalWidth * scale, height = photo.naturalHeight * scale;
   portraitCtx.imageSmoothingQuality = 'high';
   portraitCtx.drawImage(photo, (tile.width - width) / 2, (tile.height - height) * .35, width, height);
 
-  const pixels = portraitCtx.getImageData(0, 0, tile.width, tile.height);
-  warmPortrait(pixels);
-  portraitCtx.putImageData(pixels, 0, 0);
+  try {
+    const pixels = portraitCtx.getImageData(0, 0, tile.width, tile.height);
+    warmPortrait(pixels);
+    portraitCtx.putImageData(pixels, 0, 0);
+  } catch { /* Keep the original photo if pixel readback is blocked in a restricted WebView. */ }
   ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(inset, top, photoWidth, photoHeight, Math.round(8 * W / displayWidth));
+  roundedRectPath(ctx, inset, top, photoWidth, photoHeight, Math.round(8 * W / displayWidth));
   ctx.clip();
   ctx.drawImage(tile, inset, top, photoWidth, photoHeight);
   ctx.restore();
