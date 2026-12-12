@@ -1,0 +1,96 @@
+.issuance-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  color: #f4f2f4;
+  font-family: var(--numbers, ui-monospace, monospace);
+}
+
+.issuance-overlay[data-issue-stage="verify"] {
+  background: #000;
+}
+
+.issuance-verify {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font-size: clamp(11px, 1.15vw, 14px);
+  letter-spacing: .14em;
+  line-height: 1.4;
+}
+
+.issuance-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+  color: #c4c1cb;
+}
+
+.issuance-scan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.5px;
+  background: linear-gradient(90deg, #f5c2e7, #e4dcff 45%, #c4b5fd 58%, #a5f3fc);
+  box-shadow: 0 0 6px #e7d9ff9c, 0 -4px 16px #c4b5fd5c;
+  animation: issuance-sweep 800ms linear var(--issue-phase-delay) both;
+}
+
+@keyframes issuance-sweep {
+  from { transform: translateY(-1px); }
+  to { transform: translateY(100vh); transform: translateY(100dvh); }
+}
+
+.issuance-flash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, #fcf0fb, #f6f3ff 52%, #e7fcff);
+  animation: issuance-flash 400ms ease-out var(--issue-phase-delay) both;
+}
+
+@keyframes issuance-flash {
+  0% { opacity: 0; }
+  15% { opacity: .16; }
+  100% { opacity: 0; }
+}
+
+.issuance-granted {
+  position: relative;
+  padding: .4em .65em;
+  background: rgb(11 11 12 / 82%);
+  color: #f9f6ff;
+  font-size: 12px;
+  letter-spacing: .16em;
+  line-height: 1.4;
+  animation: issuance-access 800ms ease-out var(--issue-phase-delay) both;
+}
+
+@keyframes issuance-access {
+  0%, 100% { opacity: 0; }
+  16%, 62% { opacity: 1; }
+}
+
+.issuance-skip {
+  position: absolute;
+  z-index: 1;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  color: #d1cdd6;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+.issuance-skip:hover,
+.issuance-skip:focus-visible { color: #fff; }
+.issuance-skip:focus-visible { outline: 1px solid #c4b5fd; }

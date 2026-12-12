@@ -1,0 +1,69 @@
+.glow-cursor.site-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: .14;
+}
+.site-glow[data-spot] { opacity: .075; }
+.portfolio:has([data-dragging], [data-grab=true]) .site-glow { visibility: hidden; }
+.edition-compare {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--scan-line-strong);
+  padding: 3px;
+  border-radius: var(--scan-pill);
+  font: 500 12px/1 var(--scan-font);
+  background: rgb(18 18 20 / 88%);
+  color: var(--scan-muted);
+}
+.edition-compare a {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  white-space: nowrap;
+  min-width: 58px;
+  border-radius: var(--scan-pill);
+  padding-inline: 10px;
+}
+.masthead .edition-compare a[aria-current] {
+  color: var(--scan-bg) !important;
+  background: var(--scan-text);
+}
+.portfolio[data-edition="play"] {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .masthead:has(.edition-compare) .wordmark :is(i,[lang]) { display: none; }
+  .portfolio[data-edition="play"][data-hero-palette="film"] .hero {
+    --stage: clamp(405px, min(61svh, 100svh - 324px), 575px);
+  }
+}
+@media (max-width: 700px) {
+  .edition-compare a { min-width: 49px; padding-inline: 7px; }
+  [data-edition="play"] .id-viewfinder__sw span { position: relative; top: 6px; }
+  [data-edition="play"] .log-spread { gap: 18px; margin-top: 16px; }
+  [data-edition="play"] .log-methods h3 { margin-bottom: 9px; }
+  [data-edition="play"] .log-methods li:not(:last-child) { padding-bottom: 5px; }
+  [data-edition="play"] .log-tools { margin-top: 12px; padding-block: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-edition="play"] .scan-position a[aria-current]::before {
+    content: "";
+    position: absolute;
+    inset-inline-end: 4px;
+    width: 23px;
+    height: 2px;
+    background: var(--scan-pearl);
+    box-shadow: 0 0 8px var(--scan-accent);
+    transform-origin: right;
+    animation: notch-pulse 480ms var(--ease-out) both;
+  }
+  @keyframes notch-pulse {
+    from { transform: scaleX(.25); opacity: .95; }
+    to { transform: scaleX(1.55); opacity: 0; }
+  }
+}

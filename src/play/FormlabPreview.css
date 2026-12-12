@@ -1,0 +1,149 @@
+.formlab-demo {
+  --desk-inset: clamp(16px, 1.9vw, 32px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 88px;
+  height: 100%;
+  container-type: inline-size;
+  background: #101016;
+  user-select: none;
+}
+.formlab-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--orb-halo) 16%, transparent), transparent);
+}
+.formlab-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#dbdbfa38 .65px, transparent 1px) center / 17px 17px;
+  mask-image: radial-gradient(ellipse, transparent 16%, #000 45%, transparent 80%);
+}
+.formlab-lens {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  touch-action: pan-y;
+}
+.formlab-lens .orb-container { position: absolute; inset: 0; }
+/* One radial scale around the live sample, with longer marks every 30 degrees. */
+.formlab-lens::before, .formlab-lens::after {
+  content: '';
+  position: absolute;
+  width: 93cqmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ded8ff57 0deg .32deg, transparent .32deg 3deg);
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+.formlab-lens::after {
+  background: repeating-conic-gradient(#e9e6ff9c 0deg .45deg, transparent .45deg 30deg);
+  mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  pointer-events: none;
+}
+/* Static first paint and fallback for browsers without WebGL2. */
+.formlab-halo {
+  position: absolute;
+  width: 81cqmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: perspective(600px) rotateY(var(--orb-tilt));
+  opacity: var(--orb-light);
+  background: conic-gradient(var(--orb-start), var(--orb-halo), var(--orb-end), var(--orb-start));
+  mask: radial-gradient(closest-side, transparent 61%, #000 92%, transparent);
+}
+.formlab-lens:has(.orb-canvas[width]) .formlab-halo { visibility: hidden; }
+.formlab-sign {
+  position: relative;
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  gap: 2cqmin;
+  font: 650 clamp(13px, 5.5cqmin, 22px)/1.1 var(--scan-font);
+  letter-spacing: -.04em;
+}
+.formlab-sign svg {
+  width: 9cqmin;
+  transform: rotate(-8deg);
+  color: #f3efff;
+  filter: drop-shadow(0 0 12px var(--orb-halo));
+}
+.formlab-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  inset: 13px var(--desk-inset) auto;
+  color: #c3bfce;
+  font: 500 13px/1.4 var(--scan-font);
+  pointer-events: none;
+}
+.formlab-top > span { display: flex; gap: 9px; align-items: center; }
+.formlab-top > span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orb-start);
+  box-shadow: 0 0 9px var(--orb-halo);
+}
+.formlab-top [role=group] { display: flex; pointer-events: auto; }
+.formlab-top button {
+  width: 36px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.formlab-top button span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 3px #ffffff5c;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 160ms ease;
+}
+.formlab-top button:hover span { outline-color: #fff6; }
+.formlab-top button[aria-pressed=true] span { outline-color: #fff; }
+.formlab-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(82%, 526px);
+  margin-inline: auto;
+  gap: clamp(22px, 6cqw, 52px);
+  align-self: center;
+}
+.formlab-controls label {
+  font: 500 13px/1.4 var(--scan-font);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.formlab-controls output { color: #c4c1d4; font: 500 12px/1.4 var(--scan-mono); }
+.formlab-controls input {
+  grid-column: 1 / -1;
+  height: 37px;
+  background-image: linear-gradient(90deg, var(--orb-start), var(--orb-halo), var(--orb-end));
+}
+.formlab-controls label:has(:disabled) { opacity: .48; }
+.formlab-controls input:disabled { cursor: default; }
+@container (max-width: 630px) {
+  .formlab-scene { padding-top: 46px; }
+  .formlab-top { top: 5px; font-size: 12px; }
+  .formlab-controls { width: calc(100% - 2 * var(--desk-inset)); gap: 5cqw; }
+  .formlab-controls label { font-size: 12px; }
+  .formlab-controls output { font-size: 11px; }
+}
+@media (max-width: 700px) {
+  .formlab-demo { grid-template-rows: minmax(0, 1fr) 64px; }
+  .formlab-controls input { height: 36px; }
+}

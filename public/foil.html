@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f3">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <title>工牌镭射对比 · 姜晓雯</title>
+  <style>
+    :root { color-scheme: light; color: #222125; background: #f6f5f3; font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid #7350ae; outline-offset: 5px; }
+    .page { max-width: 1330px; margin: auto; padding: 0 clamp(20px, 5vw, 70px) 50px; }
+    header { min-height: 68px; border-bottom: 1px solid #d9d6d2; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    header a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+    header a:hover, .preview:hover h2 { text-decoration: underline; text-underline-offset: .23em; }
+    .brand { font-weight: 600; }
+    .brand img { width: 23px; height: 23px; border-radius: 4px; }
+    .reference { color: #56515a; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: clamp(30px, 4.5vw, 62px) 0 24px; }
+    h1 { margin: 0; font-size: clamp(32px, 4.2vw, 54px); letter-spacing: -.055em; font-weight: 620; line-height: 1.12; }
+    .intro p { margin: 0 0 2px; font-size: 14px; line-height: 1.6; color: #5e5962; }
+    .choices { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
+    .preview { display: block; }
+    .preview img { display: block; width: 100%; height: auto; aspect-ratio: 400 / 510; object-fit: cover; border-radius: 5px; background: #111013; }
+    .caption { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 7px 9px; margin: 16px 0 0; }
+    .letter { color: #675d75; font: 500 .85rem / 1.2 ui-monospace, Menlo, monospace; }
+    h2 { margin: 0; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.3; font-weight: 610; letter-spacing: -.03em; }
+    .arrow { color: #615b64; font-size: 1rem; }
+    .caption p { grid-column: 2 / 4; margin: 0; color: #605a64; font-size: 14px; line-height: 1.6; }
+    @media (max-width: 720px) {
+      .intro { display: block; }
+      .intro p { margin-top: 10px; }
+    }
+    @media (max-width: 540px) {
+      header { min-height: 58px; }
+      .choices { grid-template-columns: 1fr; gap: 0; }
+      .choices li { border-top: 1px solid #dbd8d4; }
+      .preview { display: grid; grid-template-columns: minmax(112px, 43%) 1fr; gap: 18px; padding: 16px 0; align-items: center; }
+      .caption { margin: 0; grid-template-columns: auto 1fr; gap: 6px; }
+      .arrow { display: none; }
+      .caption p { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="/compare.html?theme=C"><img src="/mark.svg" alt="">首页方案对比</a>
+      <a class="reference" href="/?layout=viewfinder&amp;theme=C&amp;foil=stripe">看原版直纹 <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>工牌镭射对比</h1>
+        <p>点开一款，拖动工牌看反光，轻点翻面看沅汽咪。</p>
+      </div>
+      <ul class="choices">
+        <li><a class="preview" href="/?layout=viewfinder&amp;theme=C&amp;foil=pearl">
+          <img src="/comparison/foil-pearl.webp" width="400" height="510" alt="白色工牌上的贝母云光">
+          <div class="caption"><span class="letter">A</span><h2>贝母云光</h2><span class="arrow" aria-hidden="true">↗</span><p>鼠标移到卡面上，青紫珠光沿着白边轻轻流动。</p></div>
+        </a></li>
+        <li><a class="preview" href="/?layout=viewfinder&amp;theme=C&amp;foil=frost">
+          <img src="/comparison/foil-frost.webp" width="400" height="510" alt="白色工牌上的碎冰箔">
+          <div class="caption"><span class="letter">B</span><h2>碎冰箔</h2><span class="arrow" aria-hidden="true">↗</span><p>细小的切面散在白边上，转动时交错闪光。</p></div>
+        </a></li>
+        <li><a class="preview" href="/?layout=viewfinder&amp;theme=C&amp;foil=ripple">
+          <img src="/comparison/foil-ripple.webp" width="400" height="510" alt="白色工牌上的水波光圈">
+          <div class="caption"><span class="letter">C</span><h2>水波光圈</h2><span class="arrow" aria-hidden="true">↗</span><p>弧形波纹从卡角荡开，拖动时光圈随角度移动。</p></div>
+        </a></li>
+      </ul>
+    </main>
+  </div>
+</body>
+</html>

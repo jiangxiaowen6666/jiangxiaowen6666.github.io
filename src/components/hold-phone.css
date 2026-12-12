@@ -1,0 +1,23 @@
+.phone-region { color: var(--scan-text); }
+.phone-region .phone-hold:focus-visible,.phone-region .phone-revealed:focus-visible {
+  outline: 2px solid var(--scan-accent); outline-offset: 3px;
+}
+.phone-region-compact.hero-contact-number { display: grid; place-items: start; align-content: center; }
+.phone-region-compact .phone-hold {
+  justify-self: start;
+  min-height: 27px; height: auto; padding: 2px 2px 2px 0;
+  border-radius: var(--scan-radius-sm);
+  box-shadow: none; font: inherit; letter-spacing: 0;
+}
+[data-hero-palette="film"] .phone-region-compact .phone-hold span { font: inherit; letter-spacing: inherit; color: inherit; }
+.phone-region-compact .phone-hold .hold-button__idle { font: inherit; }
+.phone-region .phone-revealed { display: inline-flex; align-items: center; }
+.phone-region .phone-revealed bdi { font: inherit; font-variant-numeric: tabular-nums; }
+.phone-region-compact .phone-revealed { line-height: 1.35; }
+.phone-region-full .phone-hold,.phone-region-full .phone-revealed {
+  box-sizing: border-box; justify-content: center; height: 50px; min-width: 148px; padding: 0 21px;
+  border-radius: var(--scan-pill); border: 1px solid var(--scan-line-strong);
+  font: 500 15px/1.2 var(--scan-font); box-shadow: none;
+}
+.phone-region-full .phone-revealed { font-family: var(--scan-mono); }
+.phone-region-full :is(.phone-hold,.phone-revealed):hover { border-color: var(--scan-accent); }

@@ -1,0 +1,27 @@
+:root {
+  --scan-bg: #0b0b0c;
+  --scan-panel: #121214;
+  --scan-card: #161618;
+  --scan-line-soft: rgb(255 255 255 / 8%);
+  --scan-line: rgb(255 255 255 / 12%);
+  --scan-line-strong: rgb(255 255 255 / 30%);
+  --scan-text: #f4f4f5;
+  --scan-muted: #a1a1aa;
+  --scan-label: #71717a;
+  --scan-accent: #a78bfa;
+  --scan-pearl-pink: #f5c2e7;
+  --scan-pearl-violet: #c4b5fd;
+  --scan-pearl-cyan: #a5f3fc;
+  --scan-pearl: linear-gradient(110deg, var(--scan-pearl-pink), var(--scan-pearl-violet), var(--scan-pearl-cyan));
+  --scan-font: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --scan-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "PingFang SC", monospace;
+  --scan-label-size: 11px;
+  --scan-tracking: .12em;
+  --scan-radius: 16px;
+  --scan-radius-sm: 8px;
+  --scan-pill: 999px;
+  --scan-gutter: clamp(26px, 6vw, 96px);
+}
+@media (max-width: 700px) {
+  :root { --scan-gutter: 20px; }
+}

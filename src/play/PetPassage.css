@@ -1,0 +1,69 @@
+.pet-passage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
+}
+.pet-peek {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  aspect-ratio: 1;
+  pointer-events: auto;
+  transition: opacity 160ms ease, visibility 0s;
+}
+.pet-peek > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--pose) / 400% 300% no-repeat;
+  transform: rotate(var(--lean));
+}
+.pet-peek[inert] { pointer-events: none; will-change: transform; }
+/* Slide the artwork under the existing card-edge clip. Leave the outer
+   transform in sync with the badge and hand it back to the jump on scroll. */
+.pet-peek:not([inert]) > span {
+  transition: translate 740ms cubic-bezier(.32, 0, .18, 1), transform 180ms var(--ease-out);
+}
+.hero:is([data-swinging], :has(.lanyard-canvas[data-dragging], .flat-lanyard[data-grab=true])) ~ .pet-passage .pet-peek:not([inert]) {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 120ms;
+
+  & > span {
+    translate: 80% 0;
+    transition: translate 120ms cubic-bezier(.32, 0, .68, .9);
+  }
+}
+.hero:has(.identity-badge [aria-pressed=true]) ~ .pet-passage .pet-peek[inert] {
+  opacity: var(--from-back, 0);
+}
+.hero:has(.identity-badge [aria-pressed=true]) ~ .pet-passage .pet-peek:not([inert]) {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.pet-passage-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100px;
+  background: linear-gradient(90deg, transparent, #f5c2e7 13%, #fff, #c4b5fd 61%, #a5f3fc 87%, transparent);
+  box-shadow: 0 0 8px 1px rgb(196 181 253 / 55%);
+}
+.pet-passage-line::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 36px;
+  background: linear-gradient(transparent, #c4b5fd22);
+}
+@media (hover:hover) and (pointer:fine) {
+  .pet-peek:not([inert]):hover > span { transform: translateX(-7%) rotate(-45deg); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pet-passage { display: none; }
+}

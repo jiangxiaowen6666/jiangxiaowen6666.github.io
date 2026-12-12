@@ -1,0 +1,40 @@
+.theme-backdrop,
+.theme-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.theme-backdrop { isolation: isolate; }
+.theme-layer[data-effect-theme="A"] {
+  background-color: #0a0a0b;
+  background-image: radial-gradient(circle at center, #48464d 0.85px, transparent 1px);
+  background-size: 23px 23px;
+}
+.theme-layer[data-effect-theme="A"]:has(.dot-grid__canvas[data-ready]) { background-image: none; }
+.theme-layer[data-effect-theme="B"] {
+  background: linear-gradient(125deg, #f7f5f2 9%, #e9e0f0 53%, #f7f5f2 90%);
+}
+.theme-layer[data-effect-theme="C"] {
+  background: radial-gradient(ellipse at 50% 45%, #21172f, #100c18 64%, #0a080e);
+}
+.theme-layer[data-effect-theme="D"] {
+  background: linear-gradient(120deg, #e8e8eb 14%, #c0c0c5 33%, #fbfbfc 49%, #c5c5ca 69%, #dedee2 82%);
+}
+.theme-layer .terminal-field { opacity: 0.15; }
+.theme-layer .silver-field { opacity: 0.4; }
+.theme-layer-enter { animation: theme-appear 520ms cubic-bezier(.22,.61,.36,1) both; }
+@keyframes theme-appear { from { opacity: 0; } to { opacity: 1; } }
+.inline-effect-name,
+.scrambled-text.inline-effect-name {
+  vertical-align: baseline;
+  display: inline-block;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-layer-enter { animation: none; }
+}

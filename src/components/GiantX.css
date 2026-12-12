@@ -1,0 +1,33 @@
+.giant-x {
+  position: absolute;
+  left: 50%;
+  top: 47.5%;
+  width: min(90vw, 85svh);
+  height: 84svh;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+.giant-x > svg,
+.giant-x > .tech-text,
+.giant-x > .metallic-paint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.giant-x:has(canvas[data-ready]) .giant-x-placeholder { visibility: hidden; }
+.giant-x-credit {
+  position: absolute;
+  right: 1.2%;
+  bottom: -.95em;
+  color: var(--muted);
+  font: 500 9px/1.2 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .085em;
+  white-space: nowrap;
+}
+@media(max-width:700px) {
+  .giant-x { top: 43.3%; width: 91vw; height: min(60svh, 145vw); }
+  .giant-x-credit { font-size: 8px; }
+}

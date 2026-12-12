@@ -1,0 +1,39 @@
+/* Keep the viewfinder around the exhibit and off the reading column. */
+[data-archive-lock] {
+  --corner-color: var(--scan-pearl-violet);
+  --corner-size: 17px;
+  --archive-beam-delay: 0ms;
+  --archive-sweep: 420ms;
+}
+[data-archive-open]::backdrop { background: transparent; }
+[data-archive-open] [data-archive-lock] {
+  --archive-beam-delay: 180ms;
+  --archive-sweep: 640ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-archive-lock] > .corner-frame-ink {
+    animation: archive-align 240ms var(--archive-beam-delay) var(--ease-out) both;
+  }
+  [data-archive-lock] :is(.project-art, .archive-cel-stage) {
+    position: relative;
+    overflow: hidden;
+  }
+  [data-archive-lock] :is(.project-art, .archive-cel-stage)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--scan-pearl) center bottom / 100% 2px no-repeat,
+      linear-gradient(transparent 80%, #c4b5fd45 99%, #fff8);
+    animation: archive-beam var(--archive-sweep) var(--archive-beam-delay) linear both;
+  }
+}
+@keyframes archive-align {
+  from { opacity: .2; transform: scale(1.08); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes archive-beam {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10%, 85% { opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}

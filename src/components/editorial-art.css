@@ -1,0 +1,79 @@
+@font-face {
+  font-family: 'Roboto Flex';
+  font-weight: 100 1000;
+  font-stretch: 25% 151%;
+  font-display: swap;
+  src: url('/fonts/roboto-flex-latin.woff2') format('woff2');
+}
+
+.editorial-cover, .editorial-tape {
+  position: absolute;
+  user-select: none;
+  pointer-events: none;
+  color: #15151a;
+}
+
+.editorial-cover {
+  inset: 12% auto auto 4.4%;
+  width: 60%;
+  height: 67%;
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 0.4svh;
+}
+
+.editorial-word {
+  min-width: 0;
+  min-height: 0;
+  /* Enlarge the capital ink to the height of its row, excluding font ascent/descent. */
+  transform-origin: center;
+  transform: scaleY(1.27);
+}
+
+.editorial-word .text-pressure-title {
+  letter-spacing: -.055em;
+}
+
+.editorial-word .text-pressure-title.is-stroke span::after {
+  z-index: auto;
+}
+
+.editorial-tape {
+  --tape-size: clamp(80px, 23svh, 320px);
+  top: 46%;
+  left: 0;
+  right: 0;
+  translate: 0 -50%;
+  overflow: hidden;
+}
+
+.editorial-tape-window { overflow: hidden; width: 100%; }
+.editorial-tape-type {
+  display: flex;
+  width: max-content;
+  color: inherit;
+  white-space: nowrap;
+  font: 780 var(--tape-size)/1.06 'Roboto Flex', sans-serif;
+  font-variation-settings: 'wdth' 88;
+  letter-spacing: -.065em;
+}
+
+.editorial-tape[data-ink='C'] .editorial-tape-type {
+  color: #c4a2ff;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: max(1.2px, .01em) currentColor;
+}
+
+@media (max-width:700px) {
+  .editorial-cover {
+    inset: 16% 5% auto;
+    width: 90%;
+    height: 48%;
+    gap: .8svh;
+  }
+  .editorial-tape {
+    --tape-size: min(28vw, 16svh);
+    inset-inline: 5%;
+    top: 44%;
+  }
+}
