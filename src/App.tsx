@@ -11,6 +11,7 @@ import IssuanceOverlay from './components/IssuanceOverlay'
 import useIssuance from './components/useIssuance'
 import ScanResultsView from './components/ScanResults'
 import WorkSection from './content/WorkSection'
+import ProjectDetail from './content/ProjectDetail'
 import { projects } from './content/projects'
 import useArchiveRoute from './content/useArchiveRoute'
 import HoldPhone from './components/HoldPhone'
@@ -28,7 +29,6 @@ function watchPointer(update: () => void) {
   return () => fine.removeEventListener('change', update)
 }
 const NotFound = lazy(() => import('./content/NotFound'))
-const ProjectDetail = lazy(() => import('./content/ProjectDetail'))
 
 const GiantX = lazy(() => import('./components/GiantX'))
 const EditorialArt = lazy(() => import('./components/EditorialArt'))
@@ -247,8 +247,8 @@ function App() {
         requestAnimationFrame(() => document.getElementById('home')?.scrollIntoView({ behavior: 'instant' }))
       }}/>
     </Suspense>}
-    {project && <Suspense fallback={null}><ProjectDetail glow={glow} key={project.slug} project={project} origin={route.origin}
-      reduced={reduced} visible={visible} onClose={() => route.close(project.code.startsWith('F') ? 'field' : 'works')}/></Suspense>}
+    {project && <ProjectDetail glow={glow} key={project.slug} project={project} origin={route.origin}
+      reduced={reduced} visible={visible} onClose={() => route.close(project.code.startsWith('F') ? 'field' : 'works')}/>}
     {!route.overlay && glow}
     {run ? <IssuanceOverlay stage={run.stage} startedAt={run.startedAt} onSkip={skip}/>
       : <Cursor theme={theme} reduced={reduced} neutral={filmViewfinder}/>}

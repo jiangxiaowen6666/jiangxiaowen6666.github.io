@@ -34,18 +34,21 @@ export default function ProjectDetail({ project, onClose, origin, reduced, visib
   const paragraphs = useRef<(HTMLElement | null)[]>([])
   const [current, setCurrent] = useState(1)
   const isField = project.code.startsWith('F-')
+  const isPhone = typeof window !== 'undefined' && matchMedia('(max-width: 700px)').matches
 
   useLayoutEffect(() => {
     const node = dialog.current
     if (!node) return
-    if (!node.open) node.showModal()
+    if (!node.open) {
+      try { node.showModal() } catch { node.setAttribute('open', '') }
+    }
     close.current?.focus({ preventScroll: true })
-    return () => node.close()
+    return () => { try { node.close() } catch { node.removeAttribute('open') } }
   }, [])
 
   useLayoutEffect(() => {
     const node = dialog.current
-    if (!node || reduced || !origin || !node.animate) return
+    if (!node || reduced || isPhone || !origin || !node.animate) return
     const x = Math.max(0, origin.left)
     const y = Math.max(0, origin.top)
     const right = Math.max(0, innerWidth - origin.right)
@@ -129,8 +132,8 @@ export default function ProjectDetail({ project, onClose, origin, reduced, visib
   return <dialog ref={dialog} className="project-dialog" aria-labelledby="project-detail-title" aria-modal="true"
     data-archive-open={playEdition || undefined}
     onKeyDown={keepTabInside} onCancel={event => { event.preventDefault(); onClose() }}>
-    <div className="project-detail-field" aria-hidden="true" data-active={visible && !reduced}>
-      {visible && !reduced && <GridScan linesColor="#ffffff" scanColor="#a78bfa" cells={9}
+    <div className="project-detail-field" aria-hidden="true" data-active={visible && !reduced && !isPhone}>
+      {visible && !reduced && !isPhone && <GridScan linesColor="#ffffff" scanColor="#a78bfa" cells={9}
         lineThickness={.8} scanDuration={5} scanDelay={1.25} scanWidth={.6} reflection={.08}
         depth={3.2} depthFade={.65} shading={.3} glow={.35} interactive={false} clickEffect="none"
         points={false} parallax={0} intro={false} dpr={.75}/>}
