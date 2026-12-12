@@ -81,6 +81,7 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
       if (energy < 0.15) {
         s.x = s.y = s.vx = s.vy = s.turn = s.vturn = s.raf = s.last = 0;
         applyPose();
+        updateAnchors.current?.();
         return;
       }
       s.raf = requestAnimationFrame(stepSpring);
@@ -289,6 +290,7 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
   return <div className="flat-lanyard" ref={stageRef} style={style} data-grab={grabbing} data-reduced={reduced} data-active={active}>
     <div className="flat-rig" ref={rigRef}>
       <div className="flat-strap" aria-hidden="true" />
+      <div className="flat-clasp" aria-hidden="true" />
       <div className="flat-clip" aria-hidden="true" />
       <button ref={cardRef} type="button" className="flat-card" aria-pressed={reversed}
         aria-label="姜晓雯的工牌，拖动可晃动，轻点或按回车翻面"
@@ -306,6 +308,7 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
         <span className="flat-faces">
           {instantDom ? <>
             <span className="dom-card-face dom-card-front">
+              <span className="dom-card-slot" aria-hidden="true" />
               <span className="dom-card-top">
                 <span className="dom-card-id">ID · 2026</span>
                 <span className="dom-card-mark">JXW</span>
@@ -319,6 +322,7 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
               </span>
             </span>
             <span className="dom-card-face dom-card-back flat-back">
+              <span className="dom-card-slot" aria-hidden="true" />
               <img src={yuanqimiPawsUrl} alt="沅汽咪" draggable={false} loading="lazy" />
               <span className="dom-card-back-note">翻过来了？那你一定很好奇。</span>
             </span>
