@@ -45,18 +45,13 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
   const updateAnchors = useRef<(() => void) | undefined>(undefined);
 
   const applyPose = useCallback(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
+    const rig = rigRef.current;
+    const strap = rig?.querySelector<HTMLElement>('.flat-strap');
+    if (!rig) return;
     const s = sim.current;
-    stage.style.setProperty('--badge-x', s.x.toFixed(2) + 'px');
-    stage.style.setProperty('--badge-y', s.y.toFixed(2) + 'px');
-    stage.style.setProperty('--badge-x-num', s.x.toFixed(2));
-    stage.style.setProperty('--badge-turn', s.turn.toFixed(2) + 'deg');
-    const ry = Math.max(-16, Math.min(16, s.x * 0.12 + s.vx * 0.008));
-    const rx = Math.max(-12, Math.min(12, -s.y * 0.08));
-    stage.style.setProperty('--badge-ry', ry.toFixed(2) + 'deg');
-    stage.style.setProperty('--badge-rx', rx.toFixed(2) + 'deg');
-    updateAnchors.current?.();
+    const y = restY.current + s.y;
+    rig.style.transform = `translate3d(${s.x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${s.turn.toFixed(2)}deg)`;
+    if (strap) strap.style.transform = `rotate(${(s.x * -0.14).toFixed(2)}deg)`;
   }, []);
 
   const stepSpring = useCallback((now: number) => {
@@ -169,9 +164,10 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
     updateAnchors.current?.();
   }, [reversed, availableHeight, grabbing, issuance]);
 
-  // Ambient pearl shimmer loop on touch/mobile + pointer boost on hover/drag.
+  // Keep pearl shimmer static on coarse/mobile pointers to avoid per-frame background repaints in WebView.
   useEffect(() => {
     if (foilPattern !== 'pearl' || reduced || !active) return;
+    if (matchMedia('(pointer: coarse), (max-width: 700px)').matches) return;
     const card = cardRef.current!;
     let frame = 0, previous = 0, phase = 0;
     let lit = false, aimX = 0, aimY = 0, shiftX = 0, shiftY = 0;

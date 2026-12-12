@@ -102,7 +102,8 @@
   --card-top: 32cqh;
   width: calc(var(--card-height) * 640 / 900);
   height: calc(var(--card-top) + var(--card-height));
-  transform: translate(var(--badge-x, 0px), calc(var(--badge-rest-y, 0px) + var(--badge-y, 0px))) rotate(var(--badge-turn, 0deg));
+  transform: translate3d(0, var(--badge-rest-y, 0px), 0);
+  will-change: transform;
   transition: none;
 }
 .identity-badge[data-viewfinder-portrait] .flat-strap {

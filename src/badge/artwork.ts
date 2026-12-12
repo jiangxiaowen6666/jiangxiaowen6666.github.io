@@ -248,11 +248,13 @@ function viewfinderFront(photo: HTMLImageElement | null, displayWidth: number) {
   portraitCtx.imageSmoothingQuality = 'high';
   portraitCtx.drawImage(photo, (tile.width - width) / 2, (tile.height - height) * .35, width, height);
 
-  try {
-    const pixels = portraitCtx.getImageData(0, 0, tile.width, tile.height);
-    warmPortrait(pixels);
-    portraitCtx.putImageData(pixels, 0, 0);
-  } catch { /* Keep the original photo if pixel readback is blocked in a restricted WebView. */ }
+  if (displayWidth > 280) {
+    try {
+      const pixels = portraitCtx.getImageData(0, 0, tile.width, tile.height);
+      warmPortrait(pixels);
+      portraitCtx.putImageData(pixels, 0, 0);
+    } catch { /* Keep the original photo if pixel readback is blocked in a restricted WebView. */ }
+  }
   ctx.save();
   roundedRectPath(ctx, inset, top, photoWidth, photoHeight, Math.round(8 * W / displayWidth));
   ctx.clip();
@@ -318,7 +320,8 @@ export function getArtwork(theme: Theme, portraitDisplayWidth?: number) {
       back.ctx.font = '500 30px ' + sans;
       back.ctx.fillStyle = back.stock.ink;
       back.ctx.fillText('翻过来了？那你一定很好奇。', W / 2, 766);
-      return { front: front.toDataURL(), back: back.canvas.toDataURL(), strap: theme === 'D' ? rainbowRibbon() : undefined };
+      const mime = portraitDisplayWidth !== undefined && portraitDisplayWidth <= 280 ? 'image/jpeg' : 'image/png';
+      return { front: front.toDataURL(mime, 0.9), back: back.canvas.toDataURL(mime, 0.9), strap: theme === 'D' ? rainbowRibbon() : undefined };
     });
     cached.set(key, request);
   }

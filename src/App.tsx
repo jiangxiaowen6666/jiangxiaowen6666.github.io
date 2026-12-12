@@ -95,7 +95,8 @@ function App() {
   const showGlow = useSyncExternalStore(watchPointer, () => fine.matches)
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const pearlViewfinder = filmViewfinder && (foil ?? 'pearl') === 'pearl'
-  const { run, skip, skipped } = useIssuance(pearlViewfinder && identityLanding, reduced)
+  const isPhone = typeof window !== 'undefined' && matchMedia('(max-width: 700px)').matches
+  const { run, skip, skipped } = useIssuance(pearlViewfinder && identityLanding && !isPhone, reduced)
   const issueStage = run?.stage
   const issuance = issueStage === 'drop' || issueStage === 'reveal' ? 'drop'
     : issueStage ? 'waiting' : pearlViewfinder && skipped && !reduced ? 'skipped' : undefined

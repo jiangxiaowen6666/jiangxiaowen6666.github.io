@@ -27,13 +27,13 @@ const phoneItems = desktopItems.map(item => ({ ...item, link: undefined, control
 function PracticeMenu({ small, enabled }: { small: boolean; enabled: boolean }) {
   const [selection, select] = useState(0)
   const preview = field[selection] ?? field[0]
-  const expanded = !small || selection >= 0
+  const expanded = true
   return <div className="field-catalog field-showcase">
-    <FlowingMenu items={small ? phoneItems : desktopItems} enabled={enabled}
+    <FlowingMenu items={small ? phoneItems : desktopItems} enabled={!small && enabled}
       className="field-flow" ariaLabel="选择项目" align="left" showIndex showArrow={!small}
-      activeIndex={expanded ? field.indexOf(preview) : undefined}
+      activeIndex={field.indexOf(preview)}
       onPreview={small ? undefined : select}
-      onItemClick={small ? (_, index) => select(index === selection ? -1 : index) : undefined}
+      onItemClick={small ? (_, index) => select(index) : undefined}
       speed={49} direction="alternate" duration={.36} stretch={.32}
       magnet={.05} followCursor={.18} bandInset={3} bandRadius={8} intro={false} carryContent
       textColor="var(--scan-text)" bgColor="transparent" marqueeBgColor="#19171f"
