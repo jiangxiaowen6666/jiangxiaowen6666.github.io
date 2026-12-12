@@ -61,14 +61,15 @@ function PearlLight({ moving }: { moving: boolean }) {
 export default function Viewfinder({ theme, reduced, active, pearl, issueStage, issueStartedAt }: ViewfinderProps) {
   const terminal = theme === 'C'
   const pearlFilm = terminal && pearl
-  const stage = pearlFilm && !reduced ? issueStage : undefined
+  const isPhone = typeof window !== 'undefined' && matchMedia('(max-width: 700px)').matches
+  const stage = pearlFilm && !reduced && !isPhone ? issueStage : undefined
   // Keep the rendered canvases in place across the navigation threshold.
   // While the page moves, let the compositor scroll their last frames.
   const [scrolling, setScrolling] = useState(false)
   useEffect(() => {
-    if (!terminal || !active || reduced || stage) return
+    if (!terminal || !active || reduced || stage || isPhone) return
     return watchScrollActivity(setScrolling)
-  }, [terminal, active, reduced, stage])
+  }, [terminal, active, reduced, stage, isPhone])
   const paused = !active || (scrolling && !stage && !reduced)
   const trace = stage && issueStartedAt !== undefined
     ? { font: jiangContours, startsAt: issueStartedAt + issueStageStart.trace, duration: issueStageStart.drop - issueStageStart.trace }
@@ -80,26 +81,27 @@ export default function Viewfinder({ theme, reduced, active, pearl, issueStage, 
   }, [stage, issueStartedAt])
   const seal = active && <div className="id-viewfinder__seal">
     <CircularText text="MARKETING × AI BUILDER · JIANG XIAOWEN · " size={terminal ? 88 : 126}
-      fontSize={terminal ? 8.4 : 12} fontWeight={650} spinDuration={reduced ? 0 : 45} startAngle={-26}
+      fontSize={terminal ? 8.4 : 12} fontWeight={650} spinDuration={reduced || isPhone ? 0 : 45} startAngle={-26}
       ring ringColor="currentColor" draggable={false} hoverTilt={0}>
       <span className="id-viewfinder__iris" />
     </CircularText>
   </div>
   return <div className="id-viewfinder" data-stock={theme} data-pearl={pearlFilm || undefined}
     data-issue-stage={stage} style={stageStyle} aria-hidden="true">
-    {!terminal && active && !reduced && <Suspense fallback={null}>
+    {!terminal && active && !reduced && !isPhone && <Suspense fallback={null}>
       <SilverField className="id-viewfinder__silver" color="#bdbec2" speed={.12}
         amplitude={.55} roughness={.36} detail={3} exposure={1.15}
         rippleStrength={.12} intro={false} lightMode maxDevicePixelRatio={1}/>
     </Suspense>}
     {terminal && <div className="id-viewfinder__field">
-      {!reduced && <GridScan paused={paused} linesColor="#FFFFFF" scanColor="#FFFFFF" cells={12}
+      {!reduced && !isPhone && <GridScan paused={paused} linesColor="#FFFFFF" scanColor="#FFFFFF" cells={12}
         depth={3.4} depthFade={0.65} reflection={0.14} points={false} glow={0.42}
         scanDuration={4} scanDelay={2} shading={0.35} lineThickness={0.75}
         parallax={playEdition ? .11 : 0} clickEffect={playEdition ? 'ping' : 'none'}
         pearlLens={playEdition && !stage} interactive={playEdition && !stage} enableWebcam={false}
         enableGyro={false} intro={false} dpr={1}/>}
-      {pearlFilm && <PearlLight moving={active && !reduced}/>}
+      {isPhone && <div className="id-viewfinder__mobile-grid" />}
+      {pearlFilm && <PearlLight moving={active && !reduced && !isPhone}/>}
     </div>}
     <div className="id-viewfinder__frame">
       <div className="id-viewfinder__corner id-viewfinder__nw"><span>SCANNING ID…</span></div>
@@ -108,13 +110,23 @@ export default function Viewfinder({ theme, reduced, active, pearl, issueStage, 
       <div className="id-viewfinder__corner id-viewfinder__se">{!terminal && <span>STATUS: OPEN TO CHAT</span>}</div>
       <i className="id-viewfinder__sight"/>
       {terminal && <div className="id-viewfinder__word">
-        <TechText paused={paused} text="JIANG" poster="outline" fontFamily="Inter, sans-serif" fontWeight={900}
-          fontSize={1600} letterSpacing={0} color="#FFFFFF" accentColor="#FFFFFF"
-          trace={trace} outlinePalette={pearlFilm ? pearlPalette : undefined}
-          outlineOpacity={{ idle: .22, hover: .6 }}
-          dashLength={5} dashGap={3} strokeWidth={1.7} reach={125} softness={0.64}
-          reveal={reduced ? 'off' : 'area'} specks={0} selection={false} labels={false}
-          draggable={false} clickKick={false} sweep={false}/>
+        {isPhone ? (
+          <svg className="id-viewfinder__mobile-word" viewBox="0 0 600 180" preserveAspectRatio="xMidYMid meet">
+            <text x="50%" y="54%" textAnchor="middle" dominantBaseline="middle"
+              fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="5 4"
+              fontFamily="Inter, -apple-system, sans-serif" fontWeight="900" fontSize="148" letterSpacing="4">
+              JIANG
+            </text>
+          </svg>
+        ) : (
+          <TechText paused={paused} text="JIANG" poster="outline" fontFamily="Inter, sans-serif" fontWeight={900}
+            fontSize={1600} letterSpacing={0} color="#FFFFFF" accentColor="#FFFFFF"
+            trace={trace} outlinePalette={pearlFilm ? pearlPalette : undefined}
+            outlineOpacity={{ idle: .22, hover: .6 }}
+            dashLength={5} dashGap={3} strokeWidth={1.7} reach={125} softness={0.64}
+            reveal={reduced ? 'off' : 'area'} specks={0} selection={false} labels={false}
+            draggable={false} clickKick={false} sweep={false}/>
+        )}
       </div>}
       {terminal && seal}
     </div>

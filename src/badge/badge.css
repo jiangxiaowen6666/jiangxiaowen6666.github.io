@@ -91,6 +91,99 @@
 
 .flat-back { transform: rotateY(180deg); }
 .flat-edge-point { position: absolute; width: 0; height: 0; pointer-events: none; }
+
+/* Instant pure-DOM card for mobile/touch: renders at 0ms without waiting for canvas/base64 */
+.dom-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 5.5% / 4%;
+  background: #F4F4F5;
+  border: 1.5px solid rgba(255, 255, 255, .45);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 6%;
+  box-sizing: border-box;
+  color: #27272A;
+}
+.dom-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6%;
+  padding-bottom: 4%;
+  flex: 0 0 auto;
+}
+.dom-card-id {
+  font: 500 10px/1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: .04em;
+}
+.dom-card-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #27272A;
+  display: grid;
+  place-items: center;
+  font: 700 7px/1 Inter, -apple-system, sans-serif;
+}
+.dom-card-photo {
+  position: relative;
+  flex: 1 1 auto;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #E4E4E7;
+}
+.dom-card-photo img {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  border-radius: 0;
+  box-shadow: none;
+}
+.dom-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 5%;
+  flex: 0 0 auto;
+}
+.dom-card-barcode {
+  flex: 1 1 auto;
+  height: 15px;
+  background: repeating-linear-gradient(
+    90deg,
+    #27272A 0 1.5px, transparent 1.5px 3.5px,
+    #27272A 3.5px 6px, transparent 6px 8px,
+    #27272A 8px 9px, transparent 9px 12px
+  );
+}
+.dom-card-access {
+  font: 500 7.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  white-space: nowrap;
+}
+.dom-card-back {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.dom-card-back img {
+  position: static;
+  width: 72%;
+  height: auto;
+  object-fit: contain;
+  box-shadow: none;
+}
+.dom-card-back-note {
+  font: 500 12px/1.4 -apple-system, "PingFang SC", sans-serif;
+  color: #27272A;
+}
 .identity-badge[data-viewfinder-portrait] .flat-faces img { box-shadow: none; }
 @property --badge-x { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --badge-y { syntax: '<length>'; inherits: true; initial-value: 0px; }

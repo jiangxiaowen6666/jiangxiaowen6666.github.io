@@ -7,6 +7,8 @@ import type { BadgeIssuance, CardAnchorsHandler } from './Lanyard/Lanyard';
 import { getArtwork, stocks, viewfinderStock } from './artwork';
 import type { Artwork, Theme } from './artwork';
 import type { FoilPattern } from './foilPatterns';
+import viewfinderPortraitUrl from './viewfinder-portrait.jpg';
+import yuanqimiPawsUrl from './yuanqimi-paws.png';
 import './badge.css';
 
 const Lanyard = lazy(() => import('./Lanyard/Lanyard'));
@@ -27,7 +29,7 @@ function dragAxis(value: number, delta: number, min: number, max: number) {
   return edge - direction * remaining;
 }
 
-function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPortrait, foilPattern, issuance, onAnchors }: Props & { art: Artwork }) {
+function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPortrait, foilPattern, issuance, onAnchors, instantDom }: Props & { art: Artwork | null; instantDom?: boolean }) {
   const [reversed, setReversed] = useState(false);
   const drag = useRef<{ x: number; y: number; id: number; moved: boolean; lastTime: number } | null>(null);
   const ignoreClick = useRef(false);
@@ -302,8 +304,28 @@ function FlatBadge({ theme, reduced, active, art, availableHeight, viewfinderPor
           }
         }}>
         <span className="flat-faces">
-          <img src={art.front} alt="" draggable={false} />
-          <img className="flat-back" src={art.back} alt="" draggable={false} />
+          {instantDom ? <>
+            <span className="dom-card-face dom-card-front">
+              <span className="dom-card-top">
+                <span className="dom-card-id">ID · 2026</span>
+                <span className="dom-card-mark">JXW</span>
+              </span>
+              <span className="dom-card-photo">
+                <img src={viewfinderPortraitUrl} alt="姜晓雯" draggable={false} decoding="async" fetchPriority="high" />
+              </span>
+              <span className="dom-card-bottom">
+                <span className="dom-card-barcode" aria-hidden="true" />
+                <span className="dom-card-access">ACCESS: ALL AREAS</span>
+              </span>
+            </span>
+            <span className="dom-card-face dom-card-back flat-back">
+              <img src={yuanqimiPawsUrl} alt="沅汽咪" draggable={false} loading="lazy" />
+              <span className="dom-card-back-note">翻过来了？那你一定很好奇。</span>
+            </span>
+          </> : art && <>
+            <img src={art.front} alt="" draggable={false} />
+            <img className="flat-back" src={art.back} alt="" draggable={false} />
+          </>}
           {onAnchors && [0, 100].flatMap(side => cardAnchorRows.map(row =>
             <i key={side + ':' + row} aria-hidden="true" className="flat-edge-point"
               style={{ left: side + '%', top: row * 100 + '%' }} />))}
@@ -329,25 +351,26 @@ export default function Badge({ theme, reduced, active, availableHeight, viewfin
   const unavailable = useCallback(() => setFailed(true), []);
   // Nominal resting card widths keep the printed photo corners near 8 CSS px at either size.
   const portraitDisplayWidth = viewfinderPortrait ? (small ? 255 : 356) : undefined;
+  const useFlat = failed || reduced || small || coarse;
+  const instantDom = useFlat && viewfinderPortrait;
   useEffect(() => {
-    if (!active) return;
+    if (!active || instantDom) return;
     let current = true;
     getArtwork(theme, portraitDisplayWidth)
       .then(next => { if (current) setArt(next); })
       .catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, [active, theme, portraitDisplayWidth]);
-  if (!art) return null;
+  }, [active, theme, portraitDisplayWidth, instantDom]);
+  if (!instantDom && !art) return null;
   const { base, strap, finish } = viewfinderPortrait ? viewfinderStock : stocks[theme];
   const size = viewfinderPortrait ? (small ? 1.33 : 1.29) : (small ? .8 : 1.05);
   const strapLength = small ? (viewfinderPortrait ? .77 : .49) : .64;
   const dimensions = original ? { size: .61, strapLength: .27 } : { size, strapLength };
-  const useFlat = failed || reduced || small || coarse;
   return <div className="identity-badge" data-finish={finish} data-anchor={anchor} data-viewfinder-portrait={viewfinderPortrait || undefined}
     data-foil-pattern={viewfinderPortrait ? foilPattern : undefined} data-issuance={reduced ? undefined : issuance}>
-    {useFlat ? <FlatBadge availableHeight={availableHeight} theme={theme} active={active} reduced={reduced} art={art}
+    {useFlat ? <FlatBadge availableHeight={availableHeight} theme={theme} active={active} reduced={reduced} art={art} instantDom={instantDom}
       issuance={issuance} viewfinderPortrait={viewfinderPortrait} foilPattern={viewfinderPortrait ? foilPattern : undefined} onAnchors={onAnchors} /> :
-      <Suspense fallback={null}><Lanyard availableHeight={availableHeight} frontImage={art.front} backImage={art.back} strapImage={art.strap}
+      <Suspense fallback={null}><Lanyard availableHeight={availableHeight} frontImage={art!.front} backImage={art!.back} strapImage={art!.strap}
         cardColor={base} strapColor={strap} finish={finish} portraitLaminate={viewfinderPortrait} foilPattern={foilPattern} metal="silver"
         drawGreeting={greeting}
         orientation="portrait" cornerRadius={.37} anchor={anchor} framing={original ? 'stage' : 'poster'} {...dimensions}

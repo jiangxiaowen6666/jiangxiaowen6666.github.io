@@ -152,6 +152,23 @@
   .id-viewfinder[data-stock="C"] .id-viewfinder__seal { top: 26px; right: 2px; transform: scale(.5); }
 }
 
+.id-viewfinder__mobile-grid {
+  position: absolute;
+  inset: 0;
+  background-color: #0b0b0c;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px),
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(167, 139, 250, .1), transparent 72%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+}
+.id-viewfinder__mobile-word {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
 .id-viewfinder[data-pearl] .id-viewfinder__field::before { content: none; }
 .id-viewfinder__field .id-viewfinder__rays {
   position: absolute;
